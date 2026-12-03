@@ -1,72 +1,170 @@
-== GET  Origin: https://johronski.github.io  https://api.sr.se/api/v2/playlists/rightnow?channelid=164&format=json
-HTTP/2 200 
-access-control-allow-origin: *
-access-control-expose-headers: Request-Context
-== OPTIONS  Origin: https://johronski.github.io  https://api.sr.se/api/v2/playlists/rightnow?channelid=164&format=json
-HTTP/2 405 
-access-control-allow-origin: *
-access-control-expose-headers: Request-Context
-== GET  Origin: https://johronski.github.io  https://api.radiofrance.fr/livemeta/pull/7
-HTTP/2 200 
-access-control-allow-origin: *
-access-control-allow-methods: GET
-access-control-allow-headers: Content-Type,X-Token
-access-control-expose-headers: Cache-Control,Content-Type,Expires,Last-Modified,Pragma,Content-Language,Date
-== OPTIONS  Origin: https://johronski.github.io  https://api.radiofrance.fr/livemeta/pull/7
-HTTP/2 200 
-access-control-allow-origin: *
-access-control-allow-methods: GET
-access-control-allow-headers: Content-Type,X-Token
-access-control-expose-headers: Cache-Control,Content-Type,Expires,Last-Modified,Pragma,Content-Language,Date
-== GET  Origin: https://johronski.github.io  https://api.radioparadise.com/api/now_playing?chan=0
+#### A. Streams: CORS + ICY
+== GET https://stream.radioparadise.com/aac-320 (Icy-MetaData: 1)
 HTTP/1.1 200 OK
-== OPTIONS  Origin: https://johronski.github.io  https://api.radioparadise.com/api/now_playing?chan=0
+Content-Type: audio/aac
+Access-Control-Allow-Origin: https://johronski.github.io
+Access-Control-Allow-Credentials: True
+Access-Control-Allow-Headers: Origin, Icy-MetaData, Range
+Access-Control-Expose-Headers: Icy-Br, Icy-Description, Icy-Genre, Icy-MetaInt, Icy-Name, Icy-Pub, Icy-Url
+Access-Control-Allow-Methods: GET, OPTIONS, SOURCE, PUT, HEAD, STATS
+icy-br: 320
+icy-description: DJ-mixed blend of modern and classic rock, electronica, world music, and more. Always 100% commercial-free
+icy-genre: Eclectic
+icy-name: Radio Paradise (320k aac)
+icy-pub: 1
+icy-url: https://radioparadise.com
+icy-metaint: 16000
+StreamTitle='The Cure - Pictures of You'
+== OPTIONS https://stream.radioparadise.com/aac-320 (asks for icy-metadata)
+HTTP/1.1 204 No Content
+Content-Type: text/html
+Access-Control-Allow-Origin: https://johronski.github.io
+Access-Control-Allow-Credentials: True
+Access-Control-Allow-Headers: Origin, Icy-MetaData, Range
+Access-Control-Expose-Headers: Icy-Br, Icy-Description, Icy-Genre, Icy-MetaInt, Icy-Name, Icy-Pub, Icy-Url
+Access-Control-Allow-Methods: GET, OPTIONS, SOURCE, PUT, HEAD, STATS
+== GET https://stream.radioparadise.com/mp3-192 (Icy-MetaData: 1)
 HTTP/1.1 200 OK
-Access-Control-Allow-Methods: POST, GET, OPTIONS, DELETE, PUT
-== GET  Origin: https://johronski.github.io  https://api.radioparadise.com/api/nowplaying_list_v2022?chan=0&list_num=20
+Content-Type: audio/mpeg
+Access-Control-Allow-Origin: https://johronski.github.io
+Access-Control-Allow-Credentials: True
+Access-Control-Allow-Headers: Origin, Icy-MetaData, Range
+Access-Control-Expose-Headers: Icy-Br, Icy-Description, Icy-Genre, Icy-MetaInt, Icy-Name, Icy-Pub, Icy-Url
+Access-Control-Allow-Methods: GET, OPTIONS, SOURCE, PUT, HEAD, STATS
+icy-br: 192
+icy-description: DJ-mixed blend of modern and classic rock, electronica, world music, and more. Always 100% commercial-free
+icy-genre: Eclectic
+icy-name: Radio Paradise (192k mp3)
+icy-pub: 1
+icy-url: https://radioparadise.com
+icy-metaint: 16000
+StreamTitle='The Cure - Pictures of You'
+== OPTIONS https://stream.radioparadise.com/mp3-192 (asks for icy-metadata)
+HTTP/1.1 204 No Content
+Content-Type: text/html
+Access-Control-Allow-Origin: https://johronski.github.io
+Access-Control-Allow-Credentials: True
+Access-Control-Allow-Headers: Origin, Icy-MetaData, Range
+Access-Control-Expose-Headers: Icy-Br, Icy-Description, Icy-Genre, Icy-MetaInt, Icy-Name, Icy-Pub, Icy-Url
+Access-Control-Allow-Methods: GET, OPTIONS, SOURCE, PUT, HEAD, STATS
+== GET https://stream.radioparadise.com/ti-main-320 (Icy-MetaData: 1)
 HTTP/1.1 200 OK
-== OPTIONS  Origin: https://johronski.github.io  https://api.radioparadise.com/api/nowplaying_list_v2022?chan=0&list_num=20
+Content-Type: audio/aac
+Access-Control-Allow-Origin: https://johronski.github.io
+Access-Control-Allow-Credentials: True
+Access-Control-Allow-Headers: Origin, Icy-MetaData, Range
+Access-Control-Expose-Headers: Icy-Br, Icy-Description, Icy-Genre, Icy-MetaInt, Icy-Name, Icy-Pub, Icy-Url
+Access-Control-Allow-Methods: GET, OPTIONS, SOURCE, PUT, HEAD, STATS
+icy-br: 320
+icy-description: DJ-mixed blend of modern and classic rock, electronica, world music, and more. Always 100% commercial-free
+icy-genre: Eclectic
+icy-name: Radio Paradise (320k aac)
+icy-pub: 1
+icy-url: https://radioparadise.com
+icy-metaint: 16000
+StreamTitle='The Cure - Pictures of You'
+== OPTIONS https://stream.radioparadise.com/ti-main-320 (asks for icy-metadata)
+HTTP/1.1 204 No Content
+Content-Type: text/html
+Access-Control-Allow-Origin: https://johronski.github.io
+Access-Control-Allow-Credentials: True
+Access-Control-Allow-Headers: Origin, Icy-MetaData, Range
+Access-Control-Expose-Headers: Icy-Br, Icy-Description, Icy-Genre, Icy-MetaInt, Icy-Name, Icy-Pub, Icy-Url
+Access-Control-Allow-Methods: GET, OPTIONS, SOURCE, PUT, HEAD, STATS
+== GET https://stream.radioparadise.com/aac-128 (Icy-MetaData: 1)
 HTTP/1.1 200 OK
-Access-Control-Allow-Methods: POST, GET, OPTIONS, DELETE, PUT
-== GET  Origin: https://radioparadise.com  https://api.sr.se/api/v2/playlists/rightnow?channelid=164&format=json
+Content-Type: audio/aac
+Access-Control-Allow-Origin: https://johronski.github.io
+Access-Control-Allow-Credentials: True
+Access-Control-Allow-Headers: Origin, Icy-MetaData, Range
+Access-Control-Expose-Headers: Icy-Br, Icy-Description, Icy-Genre, Icy-MetaInt, Icy-Name, Icy-Pub, Icy-Url
+Access-Control-Allow-Methods: GET, OPTIONS, SOURCE, PUT, HEAD, STATS
+icy-br: 128
+icy-description: DJ-mixed blend of modern and classic rock, electronica, world music, and more. Always 100% commercial-free
+icy-genre: Eclectic
+icy-name: Radio Paradise (128k aac)
+icy-pub: 1
+icy-url: https://radioparadise.com
+icy-metaint: 16000
+StreamTitle='The Cure - Pictures of You'
+== OPTIONS https://stream.radioparadise.com/aac-128 (asks for icy-metadata)
+HTTP/1.1 204 No Content
+Content-Type: text/html
+Access-Control-Allow-Origin: https://johronski.github.io
+Access-Control-Allow-Credentials: True
+Access-Control-Allow-Headers: Origin, Icy-MetaData, Range
+Access-Control-Expose-Headers: Icy-Br, Icy-Description, Icy-Genre, Icy-MetaInt, Icy-Name, Icy-Pub, Icy-Url
+Access-Control-Allow-Methods: GET, OPTIONS, SOURCE, PUT, HEAD, STATS
+== GET https://stream.radioparadise.com/flac (Icy-MetaData: 1)
+HTTP/1.1 200 OK
+Content-Type: application/ogg
+Access-Control-Allow-Origin: https://johronski.github.io
+Access-Control-Allow-Credentials: True
+Access-Control-Allow-Headers: Origin, Icy-MetaData, Range
+Access-Control-Expose-Headers: Icy-Br, Icy-Description, Icy-Genre, Icy-MetaInt, Icy-Name, Icy-Pub, Icy-Url
+Access-Control-Allow-Methods: GET, OPTIONS, SOURCE, PUT, HEAD, STATS
+icy-description: DJ-mixed blend of modern and classic rock, electronica, world music, and more. Always 100% commercial-free
+icy-genre: Eclectic
+icy-name: Radio Paradise (flac) - playlist: radioparadise.com
+icy-pub: 1
+icy-url: https://radioparadise.com
+icy-metaint: 16000
+icy-br: 1441
+StreamTitle=''
+== OPTIONS https://stream.radioparadise.com/flac (asks for icy-metadata)
+HTTP/1.1 204 No Content
+Content-Type: text/html
+Access-Control-Allow-Origin: https://johronski.github.io
+Access-Control-Allow-Credentials: True
+Access-Control-Allow-Headers: Origin, Icy-MetaData, Range
+Access-Control-Expose-Headers: Icy-Br, Icy-Description, Icy-Genre, Icy-MetaInt, Icy-Name, Icy-Pub, Icy-Url
+Access-Control-Allow-Methods: GET, OPTIONS, SOURCE, PUT, HEAD, STATS
+icy-br: 1441
+== Redirect target of aac-320
+https://stream.radioparadise.com/aac-320 200
+#### B. TuneIn
+{"text":"Radio Paradise","guide_id":"p3543540","now_playing_id":null,"subtext":"Le centre d’art contemporain Paradise est un..."}
+{"text":"Paradise","guide_id":"p1210920","now_playing_id":null,"subtext":"Peta and Chris are in paradise - they sail..."}
+{"text":"Radio Paradise","guide_id":"s363029","now_playing_id":"s363029","subtext":"Radio Paradise – La musica che emoziona, la radio che ti accompagna."}
+{"text":"The Disco Paradise","guide_id":"s249839","now_playing_id":"s249839","subtext":"The Jacksons - Shake Your Body (Down to the Ground)"}
+{"text":"Trance Paradise","guide_id":"p644521","now_playing_id":null,"subtext":"Trance Paradise is the weekly radio show of..."}
+{"text":"Paradise FM","guide_id":"s242585","now_playing_id":"s242585","subtext":"The Best Music of All Time"}
+{"text":"BTS PARADISE","guide_id":"p3489601","now_playing_id":null,"subtext":"BTS MUSIC"}
+{"text":"Imperfect Paradise","guide_id":"p1609603","now_playing_id":null,"subtext":"Imperfect Paradise is LAist's weekly on-demand..."}
+== https://feed.tunein.com/profiles/s363029/nowPlaying
 HTTP/2 200 
-access-control-allow-origin: *
-access-control-expose-headers: Request-Context
-== OPTIONS  Origin: https://radioparadise.com  https://api.sr.se/api/v2/playlists/rightnow?channelid=164&format=json
-HTTP/2 405 
-access-control-allow-origin: *
-access-control-expose-headers: Request-Context
-== GET  Origin: https://radioparadise.com  https://api.radiofrance.fr/livemeta/pull/7
+content-type: application/json; charset=utf-8
+{"Header":{"Title":"Radio Paradise","Subtitle":"Radio Paradise – La musica che emoziona, la radio che ti accompagna."},"Primary":{"GuideId":"s363029","Image":"http://cdn-profiles.tunein.com/s363029/images/logoq.png?t=639273084650000000","Title":"Radio Paradise","Subtitle":"Radio Paradise – La musica che emoziona, la radio che ti accompagna."},"Ads":{"CanShowAds":true,"CanShowPrerollAds":true,"CanShowCompanionAds":false,"CanShowVideoPrerollAds":false,"CanShowDoublePrerollAds":true,"CanShowNow
+== https://feed.tunein.com/profiles/s249839/nowPlaying
 HTTP/2 200 
-access-control-allow-origin: *
-access-control-allow-methods: GET
-access-control-allow-headers: Content-Type,X-Token
-access-control-expose-headers: Cache-Control,Content-Type,Expires,Last-Modified,Pragma,Content-Language,Date
-== OPTIONS  Origin: https://radioparadise.com  https://api.radiofrance.fr/livemeta/pull/7
+content-type: application/json; charset=utf-8
+{"Header":{"Title":"The Disco Paradise","Subtitle":"The Jacksons - Shake Your Body (Down to the Ground) (Mixed Masters The Compilation 4)"},"Primary":{"GuideId":"s249839","Image":"http://cdn-radiotime-logos.tunein.com/s249839q.png","Title":"The Disco Paradise","Subtitle":"12 inch only"},"Secondary":{"GuideId":"o2158598","Image":"http://cdn-albums.tunein.com/gn/NL128JH051g.jpg","Title":"The Jacksons - Shake Your Body (Down to the Ground) (Mixed Masters The Compilation 4)","Subtitle":"The Disco Pa
+#### C. radio.net
+== https://prod.radio-api.net/stations/now-playing?stationIds=radioparadise
 HTTP/2 200 
-access-control-allow-origin: *
-access-control-allow-methods: GET
-access-control-allow-headers: Content-Type,X-Token
-access-control-expose-headers: Cache-Control,Content-Type,Expires,Last-Modified,Pragma,Content-Language,Date
-== GET  Origin: https://radioparadise.com  https://api.radioparadise.com/api/now_playing?chan=0
+content-type: application/json
+[{"title":"The Cure - Pictures of You","stationId":"radioparadise"}]
+
+== https://prod.radio-api.net/stations/now-playing?stationIds=radioparadisemainmix
+HTTP/2 200 
+content-type: application/json
+[]
+
+#### D. Other Radio Paradise hosts
+== https://api.radioparadise.com/siteapi.php?file=music%3A%3Aplay-history&chan=0
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+cookie auth failure
+== https://vsh-sdata.radioparadise.com/api/episodes
 HTTP/1.1 200 OK
-Access-Control-Allow-Origin: https://radioparadise.com
+Content-Type: application/json; charset=utf-8
+Access-Control-Allow-Origin: https://johronski.github.io
 Access-Control-Allow-Credentials: true
-Access-Control-Max-Age: 600
-== OPTIONS  Origin: https://radioparadise.com  https://api.radioparadise.com/api/now_playing?chan=0
+{"data":[{"id":107,"attributes":{"title":"Difficult Conversations","slug":"libby-roderick","date":"2024-05-13T07:15:00.000Z","credits":{"credits":[{"name":"William Goldsmith","role":"Creator/Producer"
+== https://img.radioparadise.com/covers/l/13522.jpg
 HTTP/1.1 200 OK
-Access-Control-Allow-Origin: https://radioparadise.com
-Access-Control-Allow-Credentials: true
-Access-Control-Max-Age: 600
-Access-Control-Allow-Methods: POST, GET, OPTIONS, DELETE, PUT
-== GET  Origin: https://radioparadise.com  https://api.radioparadise.com/api/nowplaying_list_v2022?chan=0&list_num=20
-HTTP/1.1 200 OK
-Access-Control-Allow-Origin: https://radioparadise.com
-Access-Control-Allow-Credentials: true
-Access-Control-Max-Age: 600
-== OPTIONS  Origin: https://radioparadise.com  https://api.radioparadise.com/api/nowplaying_list_v2022?chan=0&list_num=20
-HTTP/1.1 200 OK
-Access-Control-Allow-Origin: https://radioparadise.com
-Access-Control-Allow-Credentials: true
-Access-Control-Max-Age: 600
-Access-Control-Allow-Methods: POST, GET, OPTIONS, DELETE, PUT
+Access-Control-Allow-Origin: *
+Content-Type: image/jpeg
+JFIF``>CREATOR: gd-jpeg v1.0 (using IJG JPEG v80), default quality
+C
+ $.' ",#(7),01444'9=82<.342C2!!2222222222222222222222222222
