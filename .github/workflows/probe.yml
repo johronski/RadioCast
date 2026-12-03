@@ -13,20 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - run: |
-          (
-          for o in https://johronski.github.io https://radioparadise.com; do
-            for u in 'https://api.sr.se/api/v2/playlists/rightnow?channelid=164&format=json' \
-                     'https://api.radiofrance.fr/livemeta/pull/7' \
-                     'https://api.radioparadise.com/api/now_playing?chan=0' \
-                     'https://api.radioparadise.com/api/nowplaying_list_v2022?chan=0&list_num=20'; do
-              echo "== GET  Origin: $o  $u"
-              curl -s -m 15 -D - -o /dev/null -H "Origin: $o" "$u" | grep -i -E '^(HTTP|access-control)'
-              echo "== OPTIONS  Origin: $o  $u"
-              curl -s -m 15 -D - -o /dev/null -X OPTIONS -H "Origin: $o" -H 'Access-Control-Request-Method: GET' "$u" | grep -i -E '^(HTTP|access-control)'
-            done
-          done
-          ) > probe-result.txt 2>&1
-          cat probe-result.txt
+          bash .github/probe/rp.sh > probe-result.txt 2>&1; cat probe-result.txt
       - run: |
           git config user.name RadioCast; git config user.email radiocast@users.noreply.github.com
           git add probe-result.txt; git commit -m "probe result [skip ci]"; git push
