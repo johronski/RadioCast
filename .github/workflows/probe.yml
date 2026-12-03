@@ -13,8 +13,20 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - run: |
-          (node tools/build-sources.mjs; echo EXIT $?; git diff --stat; git diff meta-sources.json) > probe-result.txt 2>&1
-          cat probe-result.txt; git checkout -- meta-sources.json docs/meta-sources.json app/src/main/assets/meta-sources.json || true
+          (
+          echo "== Radio Paradise: CORS (Origin: https://johronski.github.io)"
+          for u in 'https://api.radioparadise.com/api/now_playing?chan=0' \
+                   'https://api.radioparadise.com/api/nowplaying_list_v2022?chan=0&list_num=20'; do
+            echo "-- $u"
+            curl -s -m 15 -D - -o body.txt -H 'Origin: https://johronski.github.io' "$u" | grep -i -E '^(HTTP|access-control|content-type)'
+            head -c 400 body.txt; echo
+          done
+          echo "== Strömadresser (statuskod efter 4 s)"
+          for s in aac-320 mp3-192 mellow-aac-320 rock-aac-320 global-aac-320 beyond-aac-320 velvet-aac-320 parasoul-aac-320 serenity-aac-320 kfat-aac-320; do
+            echo "$s: $(curl -s -o /dev/null -m 4 -w '%{http_code} %{content_type}' https://stream.radioparadise.com/$s)"
+          done
+          ) > probe-result.txt 2>&1
+          cat probe-result.txt
       - run: |
           git config user.name RadioCast; git config user.email radiocast@users.noreply.github.com
           git add probe-result.txt; git commit -m "probe result [skip ci]"; git push
