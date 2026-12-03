@@ -1,33 +1,72 @@
-== Radio Paradise: CORS (Origin: https://johronski.github.io)
--- https://api.radioparadise.com/api/now_playing?chan=0
+== GET  Origin: https://johronski.github.io  https://api.sr.se/api/v2/playlists/rightnow?channelid=164&format=json
+HTTP/2 200 
+access-control-allow-origin: *
+access-control-expose-headers: Request-Context
+== OPTIONS  Origin: https://johronski.github.io  https://api.sr.se/api/v2/playlists/rightnow?channelid=164&format=json
+HTTP/2 405 
+access-control-allow-origin: *
+access-control-expose-headers: Request-Context
+== GET  Origin: https://johronski.github.io  https://api.radiofrance.fr/livemeta/pull/7
+HTTP/2 200 
+access-control-allow-origin: *
+access-control-allow-methods: GET
+access-control-allow-headers: Content-Type,X-Token
+access-control-expose-headers: Cache-Control,Content-Type,Expires,Last-Modified,Pragma,Content-Language,Date
+== OPTIONS  Origin: https://johronski.github.io  https://api.radiofrance.fr/livemeta/pull/7
+HTTP/2 200 
+access-control-allow-origin: *
+access-control-allow-methods: GET
+access-control-allow-headers: Content-Type,X-Token
+access-control-expose-headers: Cache-Control,Content-Type,Expires,Last-Modified,Pragma,Content-Language,Date
+== GET  Origin: https://johronski.github.io  https://api.radioparadise.com/api/now_playing?chan=0
 HTTP/1.1 200 OK
-Content-Type: application/json
-{"time":39,"artist":"Kasabian","title":"Processed Beats","album":"Kasabian","year":"2004","cover":"https:\/\/img.radioparadise.com\/covers\/l\/13522.jpg","cover_med":"https:\/\/img.radioparadise.com\/covers\/m\/13522.jpg","cover_small":"https:\/\/img.radioparadise.com\/covers\/s\/13522.jpg"}
--- https://api.radioparadise.com/api/nowplaying_list_v2022?chan=0&list_num=20
+== OPTIONS  Origin: https://johronski.github.io  https://api.radioparadise.com/api/now_playing?chan=0
 HTTP/1.1 200 OK
-Content-Type: application/json
-{
-    "song": [
-        {
-            "event": "2954765",
-            "song_id": "37318",
-            "play_time": 1796337238617,
-            "rating": null,
-            "cover": "covers\/l\/13522.jpg",
-            "cover_med": "covers\/m\/13522.jpg",
-            "cover_small": "covers\/s\/13522.jpg",
-            "channel": {
-                "chan": "0",
-                "title": "The Main Mix",
-  
-== Strömadresser (statuskod efter 4 s)
-aac-320: 200 audio/aac
-mp3-192: 200 audio/mpeg
-mellow-aac-320: 404 text/html
-rock-aac-320: 404 text/html
-global-aac-320: 404 text/html
-beyond-aac-320: 404 text/html
-velvet-aac-320: 404 text/html
-parasoul-aac-320: 404 text/html
-serenity-aac-320: 404 text/html
-kfat-aac-320: 404 text/html
+Access-Control-Allow-Methods: POST, GET, OPTIONS, DELETE, PUT
+== GET  Origin: https://johronski.github.io  https://api.radioparadise.com/api/nowplaying_list_v2022?chan=0&list_num=20
+HTTP/1.1 200 OK
+== OPTIONS  Origin: https://johronski.github.io  https://api.radioparadise.com/api/nowplaying_list_v2022?chan=0&list_num=20
+HTTP/1.1 200 OK
+Access-Control-Allow-Methods: POST, GET, OPTIONS, DELETE, PUT
+== GET  Origin: https://radioparadise.com  https://api.sr.se/api/v2/playlists/rightnow?channelid=164&format=json
+HTTP/2 200 
+access-control-allow-origin: *
+access-control-expose-headers: Request-Context
+== OPTIONS  Origin: https://radioparadise.com  https://api.sr.se/api/v2/playlists/rightnow?channelid=164&format=json
+HTTP/2 405 
+access-control-allow-origin: *
+access-control-expose-headers: Request-Context
+== GET  Origin: https://radioparadise.com  https://api.radiofrance.fr/livemeta/pull/7
+HTTP/2 200 
+access-control-allow-origin: *
+access-control-allow-methods: GET
+access-control-allow-headers: Content-Type,X-Token
+access-control-expose-headers: Cache-Control,Content-Type,Expires,Last-Modified,Pragma,Content-Language,Date
+== OPTIONS  Origin: https://radioparadise.com  https://api.radiofrance.fr/livemeta/pull/7
+HTTP/2 200 
+access-control-allow-origin: *
+access-control-allow-methods: GET
+access-control-allow-headers: Content-Type,X-Token
+access-control-expose-headers: Cache-Control,Content-Type,Expires,Last-Modified,Pragma,Content-Language,Date
+== GET  Origin: https://radioparadise.com  https://api.radioparadise.com/api/now_playing?chan=0
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: https://radioparadise.com
+Access-Control-Allow-Credentials: true
+Access-Control-Max-Age: 600
+== OPTIONS  Origin: https://radioparadise.com  https://api.radioparadise.com/api/now_playing?chan=0
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: https://radioparadise.com
+Access-Control-Allow-Credentials: true
+Access-Control-Max-Age: 600
+Access-Control-Allow-Methods: POST, GET, OPTIONS, DELETE, PUT
+== GET  Origin: https://radioparadise.com  https://api.radioparadise.com/api/nowplaying_list_v2022?chan=0&list_num=20
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: https://radioparadise.com
+Access-Control-Allow-Credentials: true
+Access-Control-Max-Age: 600
+== OPTIONS  Origin: https://radioparadise.com  https://api.radioparadise.com/api/nowplaying_list_v2022?chan=0&list_num=20
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: https://radioparadise.com
+Access-Control-Allow-Credentials: true
+Access-Control-Max-Age: 600
+Access-Control-Allow-Methods: POST, GET, OPTIONS, DELETE, PUT
