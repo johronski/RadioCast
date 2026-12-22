@@ -132,6 +132,33 @@ check((await p7.getAttribute('#sheetBody a.btn', 'href', { timeout: 1000 }).catc
 await p7.click('#sheetClose'); await p7.waitForTimeout(400);
 await p7.click('.row:has-text("FIP") .songs'); await p7.waitForTimeout(600);
 check(!(await p7.textContent('#sheetBody')).includes('hos Nova'), 'andra kanaler får ingen Nova-länk');
+// The Nova test under "Om RadioCast" tells apart: readable, answered but closed to other sites, and silent.
+const nova = async (handler) => {
+  const c = await b.newContext({ serviceWorkers: 'block' });
+  const q = await c.newPage();
+  q.on('pageerror', (e) => errors.push(e.message));
+  await q.route(/^https?:\/\/(?!localhost)/, (r) => (r.request().url().startsWith('https://www.nova.fr/') ? handler(r) : r.abort()));
+  await q.goto(url);
+  await q.waitForFunction(() => document.querySelectorAll('.row .songs').length > 0, null, { timeout: 10000 });
+  await q.click('#menuBtn'); await q.waitForTimeout(300);
+  await q.click('text=Om RadioCast'); await q.waitForTimeout(500);
+  await q.click('text=Testa Novas låtlista');
+  await q.waitForFunction(() => document.querySelector('#sheetBody ul'), null, { timeout: 12000 }).catch(() => {});
+  const t = await q.textContent('#sheetBody');
+  await c.close();
+  return t;
+};
+const open = { 'Access-Control-Allow-Origin': '*' };
+const [nA, nB, nC, nD] = await Promise.all([
+  nova((r) => r.fulfill({ json: [], headers: open })),
+  nova((r) => r.fulfill({ status: 403, body: 'nej', headers: open })),
+  nova((r) => r.fulfill({ status: 200, body: '[]', headers: { 'Access-Control-Allow-Origin': 'https://www.nova.fr' } })),
+  nova((r) => r.abort()),
+]);
+check(nA.includes('A. Listan går att läsa'), 'Nova-testet: listan går att läsa');
+check(nB.includes('B. ') && nB.includes('felkod 403'), 'Nova-testet: felkod');
+check(nC.includes('C. Nova svarar'), 'Nova-testet: svar som webbläsaren stoppar');
+check(nD.includes('D. Inget svar'), 'Nova-testet: inget svar alls');
 await b.close();
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 console.log('Allt gick bra.');
