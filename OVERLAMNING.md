@@ -51,6 +51,9 @@ Läs detta först. Fråga sedan vad uppgiften gäller och läs bara den del av `
 - **Strömlänk i sökrutan**: `pastedLink` i `query.js` känner igen länken, `byLink` i `catalogue.js` slår upp kanalen i katalogen (annars namn efter servern), `showLink` i `app.js` visar en utfälld träff med ändringsbart namn.
 - **"Tidigare låtar hos Radio Paradise"** längst ner i låtvyn: `pastPages` i `meta-sources.json`, skilt från `sources` så att låten fortfarande läses ur strömmen. Adressen är `radioparadise.com/music/what-is-playing` (rättad i 4.22). Undersidan `/list` är svart i mobilen; båda öppnade i Chromium med mobilskärm 22 dec. Samma sida för alla deras kanaler, man byter kanal i listan "Channel" där.
 
+## Webb 4.23 (22 dec)
+- Bithastigheten står i låtvyn, efter "Spelar i telefonen" m.m. (`withRate` i `app.js`), eftersom användaren vill kunna se ljudkvaliteten. Listan är fortsatt ren. Okänd bithastighet (t.ex. inklistrade länkar) visas inte.
+
 ## Webb 4.22 (22 dec)
 - Länken till Radio Paradise låtlista rättad; provad i telefonen via testlänk.
 - `sw.js` rensar bara cachar som börjar med `radiocast-web-`. Förut raderades även andra appars på samma adress (johronski.github.io). Testfall i `smoke.mjs`.
@@ -64,7 +67,7 @@ Läs detta först. Fråga sedan vad uppgiften gäller och läs bara den del av `
 - Kanalbyte: frågar igen efter 8 s, ger upp och säger till efter 20 s.
 - **Byt högtalare (Android)**: radion spelar vidare medan man väljer (användarens val 26 okt). Kostnad: Chromes automatiska återanslutning gör att listan ibland inte kommer första gången; appen säger då "Tryck Byt högtalare igen". Autojoin (ORIGIN_SCOPED) måste vara på – annars hittar appen inte högtalaren när den öppnas (prövat i 4.7, återställt i 4.8). Alternativ om det blir för jobbigt: tysta gamla högtalaren under valet (säkert byte).
 - **Arbetssätt för castningsfel:** be om felsökningsloggen (⋯ → Om RadioCast → Kopiera felsökningslogg), gör sedan ett testfall i `web-tests/castsim.js`/`cast.mjs` som beter sig som verkligheten, rätta sist. Gissa inte; ändra inte flera saker samtidigt.
-- Senaste version: **Webb 4.22** (22 dec).
+- Senaste version: **Webb 4.23** (22 dec).
 - Volym (4.12): i telefonen (pekskärm) inget reglage – ljudet går alltid på full nivå och telefonens knappar styr; reglaget visas bara vid castning (där följer det telefonens knappar). Datorer behåller reglaget. Den som sänkt reglaget tonas upp en gång vid nästa start, med meddelande (`rc.volumeMoved`).
 - Webb 4.13: reglaget slutade följa volymknapparna efter första dragningen (Chrome i telefonen skickar inte alltid pointerup → appen trodde fingret låg kvar). Släpper nu även vid pointercancel/lostpointercapture/change och senast 2 s efter sista rörelsen. Testfall i cast.mjs (`sim.buttons(nivå)` = volymknapparna).
 - Webb 4.13–4.15: felsökning av att reglaget och volymknapparna kom ur takt efter en dragning vid castning. Orsak (bekräftad 27 okt): Chrome i telefonen har en egen volymnivå för knapparna som inte märker när webbsidan sätter volymen, så knapparna räknade från den gamla nivån och ljudet föll tvärt. Går inte att rätta från webben.
