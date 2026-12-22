@@ -44,7 +44,7 @@ test('Nova: länk till kanalens egen låtsida, bara för de två kanalerna', () 
 test('Radio Paradise: länk till tidigare låtar, men låten läses fortfarande ur strömmen', () => {
   const p = pastPage('https://stream.radioparadise.com/aac-320');
   assert.equal(p.name, 'Radio Paradise');
-  assert.match(p.url, /^https:\/\/([a-z0-9-]+\.)?radioparadise\.com\//);
+  assert.equal(p.url, 'https://radioparadise.com/music/what-is-playing'); // its /list page is black on phones
   assert.equal(patternFor('https://stream.radioparadise.com/aac-320'), null); // no list of its own: ICY is used
   assert.equal(pastPage('https://icecast.radiofrance.fr/fip-midfi.mp3'), null);
 });

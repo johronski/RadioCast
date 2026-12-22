@@ -8,7 +8,7 @@ import { loadPatterns, patternFor, songPage, pastPage, rateIfNeeded, fromPattern
 import { history as heardSongs, addHistory, recent } from './history.js';
 import { createCaster } from './cast.js';
 
-const VERSION = 'Webb 4.21';
+const VERSION = 'Webb 4.22';
 
 // ============================================================ stations
 
