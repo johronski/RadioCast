@@ -3,11 +3,11 @@ import { $, el, icon, store, enc } from './util.js';
 import { countryName, shortName, logoTile, subtitle, guessCountry } from './names.js';
 import { stationSearch, freeSearch, mix, resultDetails, toStation } from './catalogue.js';
 import { cleanSong, shortTitle, songArtist, songTitle } from './songtext.js';
-import { loadPatterns, patternFor, fromPattern, fromIcecast, fetchHistory, coverFor } from './sources.js';
+import { loadPatterns, patternFor, fromPattern, fromServer, fetchHistory, coverFor } from './sources.js';
 import { addHistory, recent } from './history.js';
 import { createCaster } from './cast.js';
 
-const VERSION = 'Webb 4.17';
+const VERSION = 'Webb 4.18';
 
 // ============================================================ stations
 
@@ -114,7 +114,7 @@ async function songTick() {
   // Every 25 s while the page is shown, every 2.5 min in the background (just enough for the history).
   songs.nextFetch = now + (document.visibilityState === 'visible' ? 25000 : 150000);
   let found = null;
-  try { found = hit ? await fromPattern(url, s.name) : await fromIcecast(url); } catch (e) { found = undefined; }
+  try { found = hit ? await fromPattern(url, s.name) : await fromServer(url); } catch (e) { found = undefined; }
   if (songs.watchedUrl !== url) return;
   if (found && found.past && addAll(found.past)) renderSongs();
   if (found && found.text == null && hit) { publishSong(null); return; } // talk

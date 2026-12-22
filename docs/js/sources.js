@@ -1,6 +1,6 @@
 /*
  * Where the current song comes from: the channels' own lists (meta-sources.json: Radio France,
- * Nova, Sveriges Radio), else the radio server's status page. Plus cover art from Apple's search.
+ * Nova, Sveriges Radio), else the radio server's status page, else the stream itself (ICY). Plus cover art from Apple's search.
  * No screen code here; the app decides what to show.
  */
 import { getJson, simplify, enc } from './util.js';
@@ -135,6 +135,65 @@ export async function fromIcecast(url) {
   if (!m) return null;
   const title = (m.title || '').trim(), artist = (m.artist || '').trim();
   return { text: artist ? artist + ' – ' + title : title };
+}
+
+/** The StreamTitle in one ICY metadata block (the bytes after the length byte), '' if it has none. */
+export function icyTitle(bytes) {
+  let t;
+  try { t = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch (e) { t = new TextDecoder('latin1').decode(bytes); }
+  const m = /StreamTitle='(.*?)'(?:;|\0|$)(?=\s*\w+='|[\s\0]*$)/s.exec(t);
+  return m ? m[1].trim() : '';
+}
+const icyRefused = new Map(); // stream -> { count, at }: most servers do not let web pages read this
+/**
+ * The song named inside the stream itself (Radio Paradise and others whose server allows it):
+ * reads just far enough to get the first title, then hangs up. Null if the stream does not tell.
+ */
+export async function fromIcy(url, timeoutMs = 8000) {
+  if (/\.m3u8?(\?|$)/i.test(url)) return null; // playlists, not a stream
+  const refused = icyRefused.get(url);
+  if (refused && refused.count >= 3 && Date.now() - refused.at < 10 * 60000) return null;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    let r;
+    try {
+      r = await fetch(url.replace(/^http:/, 'https:'), { signal: ctrl.signal, cache: 'no-store', headers: { 'Icy-MetaData': '1' } });
+    } catch (e) {
+      icyRefused.set(url, { count: (refused ? refused.count : 0) + 1, at: Date.now() });
+      return null;
+    }
+    icyRefused.delete(url);
+    const every = +r.headers.get('icy-metaint');
+    if (!r.ok || !r.body || !(every > 0)) return null;
+    const reader = r.body.getReader();
+    let audioLeft = every, need = -1, meta = [], blocks = 0; // need: metadata bytes to come, -1 = the length byte is next
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return null;
+      let i = 0;
+      while (i < value.length) {
+        if (audioLeft > 0) { const n = Math.min(audioLeft, value.length - i); audioLeft -= n; i += n; continue; }
+        if (need < 0) { need = value[i++] * 16; meta = []; }
+        const n = Math.min(need, value.length - i);
+        for (const b of value.subarray(i, i + n)) meta.push(b);
+        i += n; need -= n;
+        if (need > 0) continue;
+        const text = icyTitle(new Uint8Array(meta));
+        if (text) return { text };
+        if (++blocks >= 3) return null; // the server has no title to give
+        audioLeft = every; need = -1;
+      }
+    }
+  } catch (e) {
+    return null; // too slow, or cut off
+  } finally { clearTimeout(timer); ctrl.abort(); }
+}
+/** Channels without a list of their own: the server's status page, else the stream. */
+export async function fromServer(url) {
+  let found = null;
+  try { found = await fromIcecast(url); } catch (e) { /* no status page */ }
+  return found && found.text ? found : fromIcy(url);
 }
 
 /** Songs from a channel's own list of the latest songs (Sveriges Radio), that have started. */
