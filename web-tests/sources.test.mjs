@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { setPatterns, patternFor, songPage, at, fill, liveMeta, historyFrom } from '../docs/js/sources.js';
+import { setPatterns, patternFor, songPage, pastPage, sameChannel, rateIfNeeded, at, fill, liveMeta, historyFrom } from '../docs/js/sources.js';
 import { addHistory, recent } from '../docs/js/history.js';
 
 const root = new URL('..', import.meta.url);
 const meta = JSON.parse(readFileSync(new URL('docs/meta-sources.json', root)));
-setPatterns(meta.sources);
+setPatterns(meta.sources, meta.pastPages);
 
 test('kanalernas listor hittas för rätt strömmar', () => {
   assert.equal(patternFor('https://icecast.radiofrance.fr/fip-midfi.mp3').key, '7');
@@ -40,6 +40,26 @@ test('Nova: länk till kanalens egen låtsida, bara för de två kanalerna', () 
   assert.equal(songPage('https://nova-nouvo.ice.infomaniak.ch/nova-nouvo-128.mp3'), 'https://www.nova.fr/cetait-quoi-ce-titre?radio=nouvo-nova');
   assert.equal(songPage('https://nova-soul.ice.infomaniak.ch/nova-soul-128.mp3'), null);
   assert.equal(songPage('https://live1.sr.se/p3-aac-320'), null);
+});
+test('Radio Paradise: länk till tidigare låtar, men låten läses fortfarande ur strömmen', () => {
+  const p = pastPage('https://stream.radioparadise.com/aac-320');
+  assert.equal(p.name, 'Radio Paradise');
+  assert.match(p.url, /^https:\/\/([a-z0-9-]+\.)?radioparadise\.com\//);
+  assert.equal(patternFor('https://stream.radioparadise.com/aac-320'), null); // no list of its own: ICY is used
+  assert.equal(pastPage('https://icecast.radiofrance.fr/fip-midfi.mp3'), null);
+});
+test('bithastigheten visas bara när den skiljer två strömmar av samma kanal', () => {
+  const p3 = { name: 'SR P3', url: 'https://live1.sr.se/p3-aac-320', cc: 'SE', br: 320 };
+  const p3low = { name: 'Sveriges Radio P3', url: 'https://live1.sr.se/p3-mp3-96', cc: 'SE', br: 96 };
+  const p1 = { name: 'SR P1', url: 'https://live1.sr.se/p1-aac-320', cc: 'SE', br: 320 };
+  const x = { name: 'Radio X', url: 'https://x.se/a', cc: 'SE', br: 128 };
+  assert.equal(rateIfNeeded(p3, [p3, p1, x]), '');
+  assert.equal(rateIfNeeded(p3, [p3, p3low, p1]), '320 kbps');
+  assert.equal(rateIfNeeded(p3low, [p3, p3low, p1]), '96 kbps');
+  assert.equal(rateIfNeeded(p1, [p3, p3low, p1]), '');
+  assert.equal(rateIfNeeded(x, [x, { ...x, url: 'https://x.se/b' }]), ''); // same rate: tells nothing apart
+  assert.equal(rateIfNeeded({ ...x, br: 0 }, [x, { ...x, url: 'https://x.se/b', br: 0 }]), '');
+  assert.equal(sameChannel(x, { ...x, url: 'https://x.no/b', cc: 'NO' }), false);
 });
 test('sökvägar och mallar', () => {
   const j = { playlist: { song: { artist: 'Titiyo', title: 'Come Along' } }, list: [{ n: 'a' }, { n: 'b' }] };

@@ -198,6 +198,7 @@ input { font: inherit; color: inherit; }
 .hist li button:active { background: var(--bg); }
 .hist .t { display: flex; align-items: center; gap: 6px; font-size: 15px; }
 .hist .a { color: var(--muted); font-size: 13px; padding-left: 22px; }
+.past-link { margin-top: 16px; }
 .field { width: 100%; height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); padding: 0 14px; margin: 6px 0; outline: none; }
 .field:focus { border-color: var(--accent); }
 .sheet .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }

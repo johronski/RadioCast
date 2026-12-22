@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "comment": "Kända källor för 'vad spelas nu'. RadioCast hämtar filen en gång per dygn. match = reguljärt uttryck mot strömlänken; $1 = första gruppen, översatt via map om den finns; type = json (standard), list (välj posten vars select-fält är samma ström) eller radiofrance-livemeta; song = mall med {sökväg.i.json}; cover = sökväg till omslagsbild. history = kanalens lista över senaste låtar (url, list, song, time), fyller låthistoriken.",
+  "comment": "Kända källor för 'vad spelas nu'. RadioCast hämtar filen en gång per dygn. match = reguljärt uttryck mot strömlänken; $1 = första gruppen, översatt via map om den finns; type = json (standard), list (välj posten vars select-fält är samma ström) eller radiofrance-livemeta; song = mall med {sökväg.i.json}; cover = sökväg till omslagsbild. history = kanalens lista över senaste låtar (url, list, song, time), fyller låthistoriken. pastPages = webbsidor med tidigare låtar, bara som länk i låtvyn (låten läses som vanligt).",
   "sources": [
     {
       "id": "radiofrance",
@@ -114,6 +114,13 @@
         "song": "{artist} – {title}",
         "time": "starttimeutc"
       }
+    }
+  ],
+  "pastPages": [
+    {
+      "name": "Radio Paradise",
+      "match": "^https?://[a-z0-9.-]*radioparadise\\.com/",
+      "url": "https://radioparadise.com/music/what-is-playing/list"
     }
   ]
 }

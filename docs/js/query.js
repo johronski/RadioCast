@@ -1,6 +1,17 @@
 /* Understands the search box: countries, languages, Swedish genre words, typos. Pure, so it is tested in CI. */
 import { fold } from './util.js';
 
+/** A stream address pasted in the search box (also inside other text, or without https://), or null. */
+export function pastedLink(raw) {
+  const text = (raw || '').trim();
+  const full = /https?:\/\/[^\s<>"']+/i.exec(text);
+  const link = full ? full[0].replace(/[.,;)]+$/, '') : /^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?\/\S+$/i.test(text) ? 'https://' + text : null;
+  try {
+    const host = link && new URL(link).hostname;
+    return host && host.includes('.') ? link : null;
+  } catch (e) { return null; }
+}
+
 export const COUNTRIES = {};
 [['SE', 'sverige', 'sweden', 'svensk', 'svenskt'], ['NO', 'norge', 'norway', 'norsk'], ['DK', 'danmark', 'denmark', 'dansk'],
   ['FI', 'finland', 'finsk'], ['FR', 'frankrike', 'france', 'fransk', 'franskt'], ['DE', 'tyskland', 'germany', 'deutschland', 'tysk'],

@@ -4,15 +4,17 @@
  * No screen code here; the app decides what to show.
  */
 import { getJson, simplify, enc } from './util.js';
+import { shortName } from './names.js';
 import { cleanSong, songArtist, songQuery, capitalise } from './songtext.js';
 
 let patterns = [];
+let pastPages = [];
 
 export async function loadPatterns(url = 'meta-sources.json') {
-  try { patterns = (await getJson(url)).sources || []; } catch (e) { patterns = []; }
+  try { const j = await getJson(url); setPatterns(j.sources, j.pastPages); } catch (e) { setPatterns(); }
 }
 /** For tests: use these sources instead of fetching the file. */
-export function setPatterns(list) { patterns = list || []; }
+export function setPatterns(list, pages) { patterns = list || []; pastPages = pages || []; }
 
 /** The known source for a stream: { p, key, api }, or null. */
 export function patternFor(url) {
@@ -28,42 +30,29 @@ export function patternFor(url) {
   return null;
 }
 
-/**
- * Why does a list not reach the app? Asks for it in several ways (all at once) and tells them apart:
- * as the app does, plainer (no cache rule, no referrer), and "blind", where the browser only says
- * whether the server answered at all. Gives { verdict, lines }, verdict: ok | other | blocked | silent.
- */
-export async function testList(url, timeoutMs = 10000) {
-  const ask = async (opts, address = url) => {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-    const t0 = Date.now();
-    try {
-      const r = await fetch(address, { signal: ctrl.signal, ...opts });
-      if (r.type === 'opaque') return { ok: true, text: 'servern svarar' };
-      const text = await r.text();
-      if (!r.ok) return { ok: false, answered: true, text: 'felkod ' + r.status };
-      try { JSON.parse(text); } catch (e) { return { ok: false, answered: true, text: 'svaret är inte en lista' }; }
-      return { ok: true, text: 'går att läsa' };
-    } catch (e) {
-      return { ok: false, text: ctrl.signal.aborted ? 'inget svar på ' + timeoutMs / 1000 + ' s' : 'stoppas efter ' + (Date.now() - t0) + ' ms' };
-    } finally { clearTimeout(timer); }
-  };
-  const [app, plain, bare, blind] = await Promise.all([
-    ask({ cache: 'no-store' }),
-    ask({}, url + '?rc=' + Date.now()), // a new address, so that no saved copy is used
-    ask({ cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }),
-    ask({ mode: 'no-cors', cache: 'no-store' }),
-  ]);
-  const verdict = app.ok ? 'ok' : plain.ok || bare.ok || app.answered ? 'other' : blind.ok ? 'blocked' : 'silent';
-  return { verdict, lines: ['Som appen frågar: ' + app.text, 'Utan extra inställningar: ' + plain.text,
-    'Utan avsändare: ' + bare.text, 'Svarar servern alls: ' + (blind.ok ? 'ja' : 'nej, ' + blind.text)] };
-}
-
 /** The channel's own web page with its songs, to open when the app cannot get the song itself; or null. */
 export function songPage(url) {
   const hit = patternFor(url);
   return (hit && hit.p.page && hit.p.page[hit.key]) || null;
+}
+
+/** A web page with the channel's earlier songs: { name, url }, or null. Only a link; the song itself is read as usual. */
+export function pastPage(url) {
+  for (const p of pastPages) {
+    try { if (new RegExp(p.match).test(url)) return p; } catch (e) { /* bad pattern */ }
+  }
+  return null;
+}
+
+/** Two streams of the same channel? By the channel's own list (P3 has several addresses), else by name. */
+export function sameChannel(a, b) {
+  const ka = patternFor(a.url), kb = patternFor(b.url);
+  if (ka && kb) return ka.api === kb.api && ka.key === kb.key;
+  return simplify(shortName(a.name)) === simplify(shortName(b.name)) && (!a.cc || !b.cc || a.cc.toUpperCase() === b.cc.toUpperCase());
+}
+/** The bit rate, but only where it tells two streams of the same channel in the list apart; else ''. */
+export function rateIfNeeded(s, list) {
+  return s.br > 0 && list.some((o) => o.url !== s.url && (o.br | 0) !== s.br && sameChannel(s, o)) ? s.br + ' kbps' : '';
 }
 
 /** The string at a path like "now.firstLine.title" or "results[0].name", or null. */
