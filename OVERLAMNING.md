@@ -4,7 +4,7 @@ Läs detta först. Fråga sedan vad uppgiften gäller och läs bara den del av `
 
 ## Användaren och arbetssätt
 - Svara alltid på **svenska**, kort och tydligt. Användaren sitter oftast i mobilen (Android, Chrome).
-- Byggpausen slutade 31 okt, men **fråga fortfarande alltid "Är du säker?" innan något ändras** – även buggar och små ändringar (beslut 1 nov). Önskemål läggs i `ANDRINGSFORSLAG.md`.
+- Byggpausen slutade 31 okt, men **små ändringar med liten risk eller lokal effekt får läggas direkt på main** (beslut 22 dec; går att backa). Större eller mer riskabla ändringar, t.ex. castning och uppspelning: skicka testlänk och fråga "Är du säker?" före publicering. Önskemål läggs i `ANDRINGSFORSLAG.md`.
 - "Ändra inget" / "gör inga ändringar" = bara analysera och föreslå.
 - Var ärlig om osäkerhet; säg när något bara är testat mot låtsas-högtalare.
 - Användaren vill hålla nere användningen: små, fokuserade ändringar; läs bara de filer som behövs.
@@ -26,7 +26,7 @@ Läs detta först. Fråga sedan vad uppgiften gäller och läs bara den del av `
    Lokal server: `cd docs && python3 -m http.server 8765`.
 3. Commit (`git -c user.name="RadioCast" -c user.email="radiocast@users.noreply.github.com" commit`) och push till `main`.
    GitHub Actions (`web.yml`) kör samma tester; Pages publicerar parallellt.
-- **Testlänk före publicering** (beslut 22 dec): pusha grenen och skicka `https://raw.githack.com/johronski/RadioCast/<commit>/docs/index.html` ihop med frågan om publicering. Egen lagring: börjar med startlistan och rör inte den vanliga appen. Commit i stället för gren, så att githack inte visar en sparad äldre kopia. Hemskärmsikonen och offline-läget går troligen inte att prova där.
+- **Testlänk före publicering av större eller mer riskabla ändringar** (beslut 22 dec): pusha grenen och skicka `https://raw.githack.com/johronski/RadioCast/<commit>/docs/index.html` ihop med frågan om publicering. Egen lagring: börjar med startlistan och rör inte den vanliga appen. Commit i stället för gren, så att githack inte visar en sparad äldre kopia. Hemskärmsikonen och offline-läget går troligen inte att prova där.
 - Nätåtkomst från molnmiljön är begränsad: riktiga strömmar/API:er provas via grenen `probe` (workflow som skriver `probe-result.txt`).
 - Grenen `probe`: `probe.yml` kör just nu SR-generatorn (visar diff). Provskript där: `.github/probe/sources.py`, `random5.py`, `icy.mjs` – byt körsteget i `probe.yml` för nya prov.
 - Ändringar utanför `paths-ignore` i `build.yml` (t.ex. `build.yml` själv eller Java-kod) bygger en ny Android-release (`v1.0.N`). Undvik i onödan; hände 1 nov.
@@ -52,6 +52,7 @@ Läs detta först. Fråga sedan vad uppgiften gäller och läs bara den del av `
 - **"Tidigare låtar hos Radio Paradise"** längst ner i låtvyn: `pastPages` i `meta-sources.json`, skilt från `sources` så att låten fortfarande läses ur strömmen. Adressen är `radioparadise.com/music/what-is-playing` (rättad i 4.22). Undersidan `/list` är svart i mobilen; båda öppnade i Chromium med mobilskärm 22 dec. Samma sida för alla deras kanaler, man byter kanal i listan "Channel" där.
 
 ## Webb 4.23 (22 dec)
+- Backa en version: gör en revert av PR:ens merge på main, men höj ändå versionen och `CACHE` så att telefonerna hämtar den.
 - Bithastigheten står i låtvyn, efter "Spelar i telefonen" m.m. (`withRate` i `app.js`), eftersom användaren vill kunna se ljudkvaliteten. Listan är fortsatt ren. Okänd bithastighet (t.ex. inklistrade länkar) visas inte.
 
 ## Webb 4.22 (22 dec)
