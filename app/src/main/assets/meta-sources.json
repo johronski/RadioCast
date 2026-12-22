@@ -31,7 +31,11 @@
       "type": "list",
       "select": "radio.stream_url",
       "song": "{currentTrack.artist} – {currentTrack.title}",
-      "cover": "currentTrack.image"
+      "cover": "currentTrack.image",
+      "page": {
+        "novazz.ice.infomaniak.ch": "https://www.nova.fr/cetait-quoi-ce-titre?radio=nova",
+        "nova-nouvo.ice.infomaniak.ch": "https://www.nova.fr/cetait-quoi-ce-titre?radio=nouvo-nova"
+      }
     },
     {
       "id": "sverigesradio-kanal",

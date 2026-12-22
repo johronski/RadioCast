@@ -28,6 +28,44 @@ export function patternFor(url) {
   return null;
 }
 
+/**
+ * Why does a list not reach the app? Asks for it in several ways (all at once) and tells them apart:
+ * as the app does, plainer (no cache rule, no referrer), and "blind", where the browser only says
+ * whether the server answered at all. Gives { verdict, lines }, verdict: ok | other | blocked | silent.
+ */
+export async function testList(url, timeoutMs = 10000) {
+  const ask = async (opts, address = url) => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    const t0 = Date.now();
+    try {
+      const r = await fetch(address, { signal: ctrl.signal, ...opts });
+      if (r.type === 'opaque') return { ok: true, text: 'servern svarar' };
+      const text = await r.text();
+      if (!r.ok) return { ok: false, answered: true, text: 'felkod ' + r.status };
+      try { JSON.parse(text); } catch (e) { return { ok: false, answered: true, text: 'svaret är inte en lista' }; }
+      return { ok: true, text: 'går att läsa' };
+    } catch (e) {
+      return { ok: false, text: ctrl.signal.aborted ? 'inget svar på ' + timeoutMs / 1000 + ' s' : 'stoppas efter ' + (Date.now() - t0) + ' ms' };
+    } finally { clearTimeout(timer); }
+  };
+  const [app, plain, bare, blind] = await Promise.all([
+    ask({ cache: 'no-store' }),
+    ask({}, url + '?rc=' + Date.now()), // a new address, so that no saved copy is used
+    ask({ cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }),
+    ask({ mode: 'no-cors', cache: 'no-store' }),
+  ]);
+  const verdict = app.ok ? 'ok' : plain.ok || bare.ok || app.answered ? 'other' : blind.ok ? 'blocked' : 'silent';
+  return { verdict, lines: ['Som appen frågar: ' + app.text, 'Utan extra inställningar: ' + plain.text,
+    'Utan avsändare: ' + bare.text, 'Svarar servern alls: ' + (blind.ok ? 'ja' : 'nej, ' + blind.text)] };
+}
+
+/** The channel's own web page with its songs, to open when the app cannot get the song itself; or null. */
+export function songPage(url) {
+  const hit = patternFor(url);
+  return (hit && hit.p.page && hit.p.page[hit.key]) || null;
+}
+
 /** The string at a path like "now.firstLine.title" or "results[0].name", or null. */
 export function at(obj, path) {
   let cur = obj;

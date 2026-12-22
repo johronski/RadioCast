@@ -3,11 +3,11 @@ import { $, el, icon, store, enc } from './util.js';
 import { countryName, shortName, logoTile, subtitle, guessCountry } from './names.js';
 import { stationSearch, freeSearch, mix, resultDetails, toStation } from './catalogue.js';
 import { cleanSong, shortTitle, songArtist, songQuery, songTitle } from './songtext.js';
-import { loadPatterns, patternFor, fromPattern, fromServer, fetchHistory, coverFor } from './sources.js';
+import { loadPatterns, patternFor, songPage, testList, fromPattern, fromServer, fetchHistory, coverFor } from './sources.js';
 import { history as heardSongs, addHistory, recent } from './history.js';
 import { createCaster } from './cast.js';
 
-const VERSION = 'Webb 4.19';
+const VERSION = 'Webb 4.20';
 
 // ============================================================ stations
 
@@ -949,6 +949,12 @@ function renderSongSheet() {
     sp.target = '_blank';
     sp.rel = 'noopener';
     box.append(sp);
+  } else if (!peek.loading && songPage(s.url)) {
+    const pg = el('a', 'btn outline', 'Se låten hos Nova');
+    pg.href = songPage(s.url);
+    pg.target = '_blank';
+    pg.rel = 'noopener';
+    box.append(pg);
   }
   body.append(box);
   const past = peek.station ? recent(s.url, song && song.text) : recentSongs(s.url);
@@ -1007,8 +1013,29 @@ function showMenu() {
     };
     const clear = el('button', 'btn outline', 'Rensa felsökningslogg');
     clear.onclick = () => { debugLog.length = 0; store.set('log', debugLog); log('log cleared', VERSION, new Date().toISOString().slice(0, 10)); snack('Loggen är rensad.'); };
-    b.append(lg, clear);
+    const nova = el('button', 'btn outline', 'Testa Novas låtlista');
+    nova.onclick = testNova;
+    b.append(lg, clear, nova);
   });
+}
+/** Temporary (Dec 2026): why Nova's songs do not reach the app, in words that fit a screenshot. */
+async function testNova() {
+  const b = sheet('Test av Novas låtlista');
+  const p = el('p', null, 'Testar … (högst 10 sekunder)');
+  b.append(p);
+  const hit = patternFor('https://nova-nouvo.ice.infomaniak.ch/nova-nouvo-128.mp3');
+  if (!hit) { p.textContent = 'Appen har inte laddat sina låtkällor. Kontrollera nätet och försök igen.'; return; }
+  const { verdict, lines } = await testList(hit.api);
+  p.textContent = {
+    ok: 'A. Listan går att läsa. Då är det något i appen som är fel.',
+    other: 'B. Listan går att läsa på ett annat sätt, eller så svarar Nova med ett fel. Raderna nedan visar vilket.',
+    blocked: 'C. Nova svarar, men webbläsaren får inte lämna svaret till appen. Det kan bara Nova ändra.',
+    silent: 'D. Inget svar alls från Nova i den här telefonen.',
+  }[verdict];
+  const ul = el('ul', 'muted');
+  lines.forEach((t) => ul.append(el('li', null, t)));
+  b.append(ul, el('p', 'muted', VERSION));
+  log('nova test', verdict, lines.join(' | '));
 }
 /** The app's address, for friends: with my channels, or just the app (they start with the basic list). */
 function shareApp() {
