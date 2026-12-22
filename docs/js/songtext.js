@@ -53,5 +53,18 @@ export function shortTitle(title) {
   const t = title.replace(BRACKETED, '').replace(TRAILING, '').trim();
   return t || title;
 }
-export const songArtist = (s) => splitSong(s.text)[0];
+/**
+ * A line of performers short enough to read. Sveriges Radio P2 can give every musician with
+ * instruments, cut off with "..."; then the first name and "m.fl.". Ordinary artists are left alone.
+ */
+export function shortArtist(artist, max = 100) {
+  const cut = /(\.\.\.|…)$/.test(artist);
+  if (artist.length <= max && !cut) return artist;
+  const names = artist.replace(/\([^)]*(\)|$)/g, ';').split(/[;,/]|\.\.\.$|…$/).map((n) => n.trim()).filter(Boolean);
+  if (!names.length) return artist;
+  return names.length > 1 || cut ? names[0] + ' m.fl.' : names[0];
+}
+export const songArtist = (s) => shortArtist(splitSong(s.text)[0]);
+/** What to search for in Spotify or for a cover: the first artist and the title. */
+export const songQuery = (s) => (shortArtist(splitSong(s.text)[0], 60).replace(/ m\.fl\.$/, '') + ' ' + songTitle(s)).trim();
 export const songTitle = (s) => splitSong(s.text)[1];

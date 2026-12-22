@@ -114,6 +114,12 @@ await p6.waitForTimeout(500);
 await p6.click('#snackAction');
 await p6.waitForFunction(() => document.querySelector('#npTitle').textContent.includes('Pictures'), null, { timeout: 8000 }).catch(() => {});
 check((await p6.textContent('#npTitle')).includes('Pictures of You') && (await p6.textContent('#npArtist')).includes('The Cure'), 'låten läses ur strömmen när kanalen saknar egen lista');
+// Once it has told a song, the row gets the note, and the song can be shown without playing the channel.
+await p6.evaluate(() => localStorage.setItem('rc.stations', JSON.stringify([{ name: 'Radio Paradise', url: 'https://stream.radioparadise.com/aac-320', cc: 'US' }])));
+await p6.goto(url + '?igen'); await p6.waitForTimeout(700);
+await p6.click('.row .songs');
+await p6.waitForFunction(() => document.querySelector('#sheetBody').textContent.includes('Pictures'), null, { timeout: 8000 }).catch(() => {});
+check((await p6.textContent('#sheetBody')).includes('Pictures of You') && (await p6.textContent('#sheetBody')).includes('Spelas just nu på kanalen') && await p6.evaluate(() => document.querySelector('#audio').paused), 'noten visar låten ur strömmen utan att spela kanalen');
 await b.close();
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 console.log('Allt gick bra.');

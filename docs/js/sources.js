@@ -4,7 +4,7 @@
  * No screen code here; the app decides what to show.
  */
 import { getJson, simplify, enc } from './util.js';
-import { cleanSong, splitSong, capitalise } from './songtext.js';
+import { cleanSong, songArtist, songQuery, capitalise } from './songtext.js';
 
 let patterns = [];
 
@@ -224,9 +224,8 @@ export async function coverFor(text, given) {
   if (covers.has(text)) return covers.get(text);
   let found = null;
   try {
-    const [artist] = splitSong(text);
-    const j = await getJson('https://itunes.apple.com/search?entity=song&limit=3&term=' + enc(text.replace(' – ', ' ')));
-    const a = simplify(artist);
+    const j = await getJson('https://itunes.apple.com/search?entity=song&limit=3&term=' + enc(songQuery({ text })));
+    const a = simplify(songArtist({ text }).replace(/ m\.fl\.$/, ''));
     for (const r of j.results || []) {
       const ra = simplify(r.artistName);
       if (a && ra && (ra.includes(a) || a.includes(ra)) && r.artworkUrl100) { found = r.artworkUrl100.replace('100x100bb', '300x300bb'); break; }
