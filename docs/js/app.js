@@ -2,12 +2,12 @@
 import { $, el, icon, store, enc } from './util.js';
 import { countryName, shortName, logoTile, subtitle, guessCountry } from './names.js';
 import { stationSearch, freeSearch, mix, resultDetails, toStation } from './catalogue.js';
-import { cleanSong, shortTitle, songArtist, songTitle } from './songtext.js';
+import { cleanSong, shortTitle, songArtist, songQuery, songTitle } from './songtext.js';
 import { loadPatterns, patternFor, fromPattern, fromServer, fetchHistory, coverFor } from './sources.js';
-import { addHistory, recent } from './history.js';
+import { history as heardSongs, addHistory, recent } from './history.js';
 import { createCaster } from './cast.js';
 
-const VERSION = 'Webb 4.18';
+const VERSION = 'Webb 4.19';
 
 // ============================================================ stations
 
@@ -84,6 +84,15 @@ function addAll(list) {
   for (const s of list || []) added = addHistory(s) || added;
   return added;
 }
+/** Can the song be shown without playing? Channels with a list of their own, and those that have told a song before. */
+const songUrls = new Set(store.get('songUrls', heardSongs.map((s) => s.url)));
+const tellsSongs = (url) => !!patternFor(url) || songUrls.has(url);
+function rememberSongs(url) {
+  if (songUrls.has(url)) return;
+  songUrls.add(url);
+  store.set('songUrls', [...songUrls]);
+  if (!editing) renderList();
+}
 async function backfill(url, stationName) {
   try { if (addAll(await fetchHistory(url, stationName))) renderSongs(); } catch (e) { /* no history this time */ }
 }
@@ -92,7 +101,7 @@ function publishSong(s) {
   if (!s && !old) return;
   if (s && old && s.text === old.text && s.cover === old.cover && s.url === old.url) return;
   songs.current = s;
-  if (s) addHistory({ ...s });
+  if (s) { addHistory({ ...s }); rememberSongs(s.url); }
   renderSongs();
 }
 /** Every 3 s: is something playing, and is it time to ask its channel what the song is? */
@@ -563,7 +572,7 @@ function renderList() {
       bars.innerHTML = '<i></i><i></i><i></i><i></i>';
       row.append(bars);
     }
-    if (!editing && patternFor(s.url)) {
+    if (!editing && tellsSongs(s.url)) {
       const sb = el('button', 'songs');
       sb.type = 'button';
       sb.setAttribute('aria-label', 'Låtlista för ' + s.name);
@@ -898,7 +907,7 @@ async function peekSongs(s) {
   log('peek', shortName(s.name));
   try { addAll(await fetchHistory(url, s.name)); } catch (e) { /* no history this time */ }
   let found = null;
-  try { found = await fromPattern(url, s.name); } catch (e) { /* no answer */ }
+  try { found = patternFor(url) ? await fromPattern(url, s.name) : await fromServer(url); } catch (e) { /* no answer */ }
   if (found && found.past) addAll(found.past);
   const text = found && found.text != null ? cleanSong(found.text, s.name) : null;
   let song = null;
@@ -936,7 +945,7 @@ function renderSongSheet() {
   }
   if (song) {
     const sp = el('a', 'btn ' + (peek.station ? 'outline' : 'accent'), 'Sök i Spotify');
-    sp.href = 'https://open.spotify.com/search/' + enc(song.text.replace(' – ', ' '));
+    sp.href = 'https://open.spotify.com/search/' + enc(songQuery(song));
     sp.target = '_blank';
     sp.rel = 'noopener';
     box.append(sp);
@@ -950,7 +959,7 @@ function renderSongSheet() {
     for (const r of past) {
       const li = el('li');
       const b = el('a');
-      b.href = 'https://open.spotify.com/search/' + enc(r.text.replace(' – ', ' '));
+      b.href = 'https://open.spotify.com/search/' + enc(songQuery(r));
       b.target = '_blank';
       b.rel = 'noopener';
       b.style.display = 'block';
