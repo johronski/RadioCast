@@ -97,6 +97,23 @@ await p4.waitForFunction(() => window.radiocast && document.querySelectorAll('.r
 await p4.click('.row >> nth=0'); await p4.waitForTimeout(300);
 check(!(await p4.textContent('#snackText')).includes('telefonens knappar'), 'telefon: meddelandet visas bara en gång');
 check((await p4.evaluate(() => window.radiocast.audioVolume)) === 1, 'telefon: full nivå direkt nästa gång');
+// A channel without a list of its own: the song is read from the stream itself (Radio Paradise).
+const p6 = await b.newPage();
+p6.on('pageerror', (e) => errors.push(e.message));
+await p6.route(/^https?:\/\/(?!localhost)/, (r) => {
+  const q = r.request();
+  if (!q.url().startsWith('https://stream.radioparadise.com/') || q.resourceType() === 'media') return r.abort();
+  const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Icy-MetaData', 'Access-Control-Expose-Headers': 'Icy-MetaInt' };
+  if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
+  if (!q.headers()['icy-metadata']) return r.fulfill({ status: 404, headers: cors }); // no status page
+  const meta = Buffer.alloc(48); meta.write("StreamTitle='The Cure - Pictures of You';");
+  return r.fulfill({ status: 200, headers: { ...cors, 'icy-metaint': '1000' }, body: Buffer.concat([Buffer.alloc(1000), Buffer.from([3]), meta]) });
+});
+await p6.goto(url + '#lyssna=' + encodeURIComponent('https://stream.radioparadise.com/aac-320') + '&namn=Radio%20Paradise');
+await p6.waitForTimeout(500);
+await p6.click('#snackAction');
+await p6.waitForFunction(() => document.querySelector('#npTitle').textContent.includes('Pictures'), null, { timeout: 8000 }).catch(() => {});
+check((await p6.textContent('#npTitle')).includes('Pictures of You') && (await p6.textContent('#npArtist')).includes('The Cure'), 'låten läses ur strömmen när kanalen saknar egen lista');
 await b.close();
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 console.log('Allt gick bra.');
