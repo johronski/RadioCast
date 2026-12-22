@@ -10,7 +10,7 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # Playwright 1.56 stöder inte nyare Ubuntu; höj båda samtidigt
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
