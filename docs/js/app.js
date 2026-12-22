@@ -8,7 +8,7 @@ import { loadPatterns, patternFor, songPage, pastPage, rateIfNeeded, fromPattern
 import { history as heardSongs, addHistory, recent } from './history.js';
 import { createCaster } from './cast.js';
 
-const VERSION = 'Webb 4.22';
+const VERSION = 'Webb 4.23';
 
 // ============================================================ stations
 
@@ -934,15 +934,17 @@ function renderSongSheet() {
     box.append(el('div', 'label', 'LÅT'), el('div', 'big-title', songTitle(song)));
     if (songArtist(song)) box.append(el('div', 'label', 'ARTIST'), el('div', 'big-artist', songArtist(song)));
   }
+  // The bit rate says something about the sound quality; the list only shows it to tell two streams apart.
+  const withRate = (t) => (s.br > 0 ? t.replace(/\.$/, '') + ' · ' + s.br + ' kbps' : t);
   if (peek.station) {
-    box.append(el('p', 'muted', song ? 'Spelas just nu på kanalen.' : peek.loading ? 'Hämtar låtar …' : 'Kanalen berättar inte vilken låt som spelas just nu.'));
+    box.append(el('p', 'muted', peek.loading && !song ? 'Hämtar låtar …' : withRate(song ? 'Spelas just nu på kanalen.' : 'Kanalen berättar inte vilken låt som spelas just nu.')));
     const play = el('button', 'btn accent', 'Spela ' + shortName(s.name));
     play.type = 'button';
     play.onclick = () => { closeSheet(); playStation(s, true); };
     box.append(play);
   } else {
     const where = caster.connected ? 'Spelar på ' + caster.device : (musicActive() ? 'Spelar i telefonen' : 'Stoppad');
-    box.append(el('p', 'muted', song || !musicActive() ? where : 'Kanalen berättar inte vilken låt som spelas just nu. ' + where));
+    box.append(el('p', 'muted', withRate(song || !musicActive() ? where : 'Kanalen berättar inte vilken låt som spelas just nu. ' + where)));
   }
   if (song) {
     const sp = el('a', 'btn ' + (peek.station ? 'outline' : 'accent'), 'Sök i Spotify');
