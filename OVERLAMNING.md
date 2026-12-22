@@ -43,7 +43,7 @@ Läs detta först. Fråga sedan vad uppgiften gäller och läs bara den del av `
 - Provat i Chromium mot Radio Paradise riktiga ström (aac-320, mp3-192, aac-128); inte i telefon än. Tester: `web-tests/icy.test.mjs` och ett fall i `smoke.mjs`.
 - Notikonen (4.19) visas för kanaler i `meta-sources.json` och för kanaler som någon gång gett en låt (`rc.songUrls`), alltså efter att man spelat dem en gång.
 - P2 (4.19): SR skickar ibland hela musikerlistan som artist, avklippt vid 200 tecken. `shortArtist` visar då första namnet + "m.fl." (över 100 tecken eller avklippt); `songQuery` söker på första namnet och titeln.
-- Nova (22 dec): listan `all.json` svarar och tolkas rätt, men låten syns inte i telefonen; troligen tillåter Nova inte längre andra webbsidor. Strömmens låtfält är tomt hos Nouvo Nova. Beslut: ingen mellanserver bara för Nova.
+- Nova (22 dec): listan `all.json` svarar och tolkas rätt, men låten syns inte i telefonen; troligen tillåter Nova inte längre andra webbsidor. Strömmens låtfält är tomt hos Nouvo Nova. Beslut: ingen mellanserver bara för Nova. I stället (4.20) en länk, "Se låten hos Nova", i låtvyn för Radio Nova och Nouvo Nova när låten saknas (`page` i `meta-sources.json`).
 
 ## Låtlista utan att spela (Webb 4.17, 1 nov)
 - Notikon till höger på raden för kanaler med låtkälla (`patternFor`). Öppnar låtvyn för den kanalen utan att spela: hämtar aktuell låt (`fromPattern`) och historik (`fetchHistory`), knappen "Spela X" startar kanalen. Kod: `peek`/`showSongSheet(station)`/`peekSongs` i `app.js`, `.row .songs` i `style.css`. Testfall i `smoke.mjs`.
@@ -54,7 +54,7 @@ Läs detta först. Fråga sedan vad uppgiften gäller och läs bara den del av `
 - Kanalbyte: frågar igen efter 8 s, ger upp och säger till efter 20 s.
 - **Byt högtalare (Android)**: radion spelar vidare medan man väljer (användarens val 26 okt). Kostnad: Chromes automatiska återanslutning gör att listan ibland inte kommer första gången; appen säger då "Tryck Byt högtalare igen". Autojoin (ORIGIN_SCOPED) måste vara på – annars hittar appen inte högtalaren när den öppnas (prövat i 4.7, återställt i 4.8). Alternativ om det blir för jobbigt: tysta gamla högtalaren under valet (säkert byte).
 - **Arbetssätt för castningsfel:** be om felsökningsloggen (⋯ → Om RadioCast → Kopiera felsökningslogg), gör sedan ett testfall i `web-tests/castsim.js`/`cast.mjs` som beter sig som verkligheten, rätta sist. Gissa inte; ändra inte flera saker samtidigt.
-- Senaste version: **Webb 4.19** (22 dec).
+- Senaste version: **Webb 4.20** (22 dec).
 - Volym (4.12): i telefonen (pekskärm) inget reglage – ljudet går alltid på full nivå och telefonens knappar styr; reglaget visas bara vid castning (där följer det telefonens knappar). Datorer behåller reglaget. Den som sänkt reglaget tonas upp en gång vid nästa start, med meddelande (`rc.volumeMoved`).
 - Webb 4.13: reglaget slutade följa volymknapparna efter första dragningen (Chrome i telefonen skickar inte alltid pointerup → appen trodde fingret låg kvar). Släpper nu även vid pointercancel/lostpointercapture/change och senast 2 s efter sista rörelsen. Testfall i cast.mjs (`sim.buttons(nivå)` = volymknapparna).
 - Webb 4.13–4.15: felsökning av att reglaget och volymknapparna kom ur takt efter en dragning vid castning. Orsak (bekräftad 27 okt): Chrome i telefonen har en egen volymnivå för knapparna som inte märker när webbsidan sätter volymen, så knapparna räknade från den gamla nivån och ljudet föll tvärt. Går inte att rätta från webben.

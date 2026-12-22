@@ -28,6 +28,12 @@ export function patternFor(url) {
   return null;
 }
 
+/** The channel's own web page with its songs, to open when the app cannot get the song itself; or null. */
+export function songPage(url) {
+  const hit = patternFor(url);
+  return (hit && hit.p.page && hit.p.page[hit.key]) || null;
+}
+
 /** The string at a path like "now.firstLine.title" or "results[0].name", or null. */
 export function at(obj, path) {
   let cur = obj;

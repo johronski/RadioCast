@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { setPatterns, patternFor, at, fill, liveMeta, historyFrom } from '../docs/js/sources.js';
+import { setPatterns, patternFor, songPage, at, fill, liveMeta, historyFrom } from '../docs/js/sources.js';
 import { addHistory, recent } from '../docs/js/history.js';
 
 const root = new URL('..', import.meta.url);
@@ -34,6 +34,12 @@ test('SR-generatorn: delad kortkod går till kanalen utan annan kod', async () =
   assert.equal(codeOf('https://sverigesradio.se/topsy/direkt/srapi/132.mp3'), null);
   const text = readFileSync(new URL('docs/meta-sources.json', root), 'utf8');
   assert.equal(rewrite(text, meta.sources.find((s) => s.id === 'sverigesradio-kanal').map), text); // samma karta = samma fil
+});
+test('Nova: länk till kanalens egen låtsida, bara för de två kanalerna', () => {
+  assert.equal(songPage('https://novazz.ice.infomaniak.ch/novazz-128.mp3'), 'https://www.nova.fr/cetait-quoi-ce-titre?radio=nova');
+  assert.equal(songPage('https://nova-nouvo.ice.infomaniak.ch/nova-nouvo-128.mp3'), 'https://www.nova.fr/cetait-quoi-ce-titre?radio=nouvo-nova');
+  assert.equal(songPage('https://nova-soul.ice.infomaniak.ch/nova-soul-128.mp3'), null);
+  assert.equal(songPage('https://live1.sr.se/p3-aac-320'), null);
 });
 test('sökvägar och mallar', () => {
   const j = { playlist: { song: { artist: 'Titiyo', title: 'Come Along' } }, list: [{ n: 'a' }, { n: 'b' }] };

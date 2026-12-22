@@ -120,6 +120,18 @@ await p6.goto(url + '?igen'); await p6.waitForTimeout(700);
 await p6.click('.row .songs');
 await p6.waitForFunction(() => document.querySelector('#sheetBody').textContent.includes('Pictures'), null, { timeout: 8000 }).catch(() => {});
 check((await p6.textContent('#sheetBody')).includes('Pictures of You') && (await p6.textContent('#sheetBody')).includes('Spelas just nu på kanalen') && await p6.evaluate(() => document.querySelector('#audio').paused), 'noten visar låten ur strömmen utan att spela kanalen');
+// Nova's songs cannot be read by the app: a link to the channel's own page instead, and only there.
+const p7 = await b.newPage();
+p7.on('pageerror', (e) => errors.push(e.message));
+await p7.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
+await p7.goto(url);
+await p7.waitForFunction(() => document.querySelectorAll('.row .songs').length > 0, null, { timeout: 10000 });
+await p7.click('.row:has-text("Radio Nova") .songs');
+await p7.waitForSelector('text=Se låten hos Nova', { timeout: 5000 }).catch(() => {});
+check((await p7.getAttribute('#sheetBody a.btn', 'href', { timeout: 1000 }).catch(() => '')) === 'https://www.nova.fr/cetait-quoi-ce-titre?radio=nova', 'Radio Nova utan låt: länk till Novas egen låtsida');
+await p7.click('#sheetClose'); await p7.waitForTimeout(400);
+await p7.click('.row:has-text("FIP") .songs'); await p7.waitForTimeout(600);
+check(!(await p7.textContent('#sheetBody')).includes('hos Nova'), 'andra kanaler får ingen Nova-länk');
 await b.close();
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 console.log('Allt gick bra.');

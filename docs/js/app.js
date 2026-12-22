@@ -3,11 +3,11 @@ import { $, el, icon, store, enc } from './util.js';
 import { countryName, shortName, logoTile, subtitle, guessCountry } from './names.js';
 import { stationSearch, freeSearch, mix, resultDetails, toStation } from './catalogue.js';
 import { cleanSong, shortTitle, songArtist, songQuery, songTitle } from './songtext.js';
-import { loadPatterns, patternFor, fromPattern, fromServer, fetchHistory, coverFor } from './sources.js';
+import { loadPatterns, patternFor, songPage, fromPattern, fromServer, fetchHistory, coverFor } from './sources.js';
 import { history as heardSongs, addHistory, recent } from './history.js';
 import { createCaster } from './cast.js';
 
-const VERSION = 'Webb 4.19';
+const VERSION = 'Webb 4.20';
 
 // ============================================================ stations
 
@@ -949,6 +949,12 @@ function renderSongSheet() {
     sp.target = '_blank';
     sp.rel = 'noopener';
     box.append(sp);
+  } else if (!peek.loading && songPage(s.url)) {
+    const pg = el('a', 'btn outline', 'Se låten hos Nova');
+    pg.href = songPage(s.url);
+    pg.target = '_blank';
+    pg.rel = 'noopener';
+    box.append(pg);
   }
   body.append(box);
   const past = peek.station ? recent(s.url, song && song.text) : recentSongs(s.url);
