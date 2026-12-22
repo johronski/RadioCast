@@ -166,6 +166,17 @@ check((await p8.textContent('.res .name')) === 'Känd kanal', 'känd strömlänk
 await p8.fill('#query', 'https://stream.exempel.se/live.mp3'); await p8.waitForTimeout(700);
 check((await p8.textContent('#info')).includes('finns redan'), 'länk som redan finns i listan känns igen');
 if (process.env.SHOTS) await p8.screenshot({ path: process.env.SHOTS + '/sok.png' });
+// A new version clears its own old offline copies, not those of other apps on the same address.
+const c9 = await b.newContext();
+const p9 = await c9.newPage();
+await p9.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
+await p9.goto(new URL('manifest.webmanifest', url).href); // same address, but the app is not started yet
+await p9.evaluate(async () => { await caches.open('radiocast-web-1'); await caches.open('annan-app-1'); });
+await p9.goto(url);
+await p9.evaluate(async () => { await navigator.serviceWorker.ready; });
+await p9.waitForFunction(async () => !(await caches.keys()).includes('radiocast-web-1'), null, { timeout: 8000, polling: 200 }).catch(() => {});
+const kept = await p9.evaluate(() => caches.keys());
+check(!kept.includes('radiocast-web-1') && kept.includes('annan-app-1') && kept.some((k) => k.startsWith('radiocast-web-')), 'ny version rensar bara appens egna offline-filer (' + kept.join(', ') + ')');
 await b.close();
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 console.log('Allt gick bra.');

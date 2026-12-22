@@ -51,6 +51,10 @@ Läs detta först. Fråga sedan vad uppgiften gäller och läs bara den del av `
 - **Strömlänk i sökrutan**: `pastedLink` i `query.js` känner igen länken, `byLink` i `catalogue.js` slår upp kanalen i katalogen (annars namn efter servern), `showLink` i `app.js` visar en utfälld träff med ändringsbart namn.
 - **"Tidigare låtar hos Radio Paradise"** längst ner i låtvyn: `pastPages` i `meta-sources.json`, skilt från `sources` så att låten fortfarande läses ur strömmen. Adressen är `radioparadise.com/music/what-is-playing` (rättad i 4.22). Undersidan `/list` är svart i mobilen; båda öppnade i Chromium med mobilskärm 22 dec. Samma sida för alla deras kanaler, man byter kanal i listan "Channel" där.
 
+## Webb 4.22 (22 dec)
+- Länken till Radio Paradise låtlista rättad; provad i telefonen via testlänk.
+- `sw.js` rensar bara cachar som börjar med `radiocast-web-`. Förut raderades även andra appars på samma adress (johronski.github.io). Testfall i `smoke.mjs`.
+
 ## Låtlista utan att spela (Webb 4.17, 1 nov)
 - Notikon till höger på raden för kanaler med låtkälla (`patternFor`). Öppnar låtvyn för den kanalen utan att spela: hämtar aktuell låt (`fromPattern`) och historik (`fetchHistory`), knappen "Spela X" startar kanalen. Kod: `peek`/`showSongSheet(station)`/`peekSongs` i `app.js`, `.row .songs` i `style.css`. Testfall i `smoke.mjs`.
 - Bara provat offline här; riktiga källor ej provade i telefon än. Hämtade låtar hamnar i historiken (som backfill redan gör).
