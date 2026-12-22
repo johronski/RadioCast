@@ -1,7 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseQuery, correct, score } from '../docs/js/query.js';
+import { pastedLink, parseQuery, correct, score } from '../docs/js/query.js';
 
+test('strömlänk i sökrutan känns igen, vanliga sökningar inte', () => {
+  assert.equal(pastedLink(' https://stream.radioparadise.com/aac-320 '), 'https://stream.radioparadise.com/aac-320');
+  assert.equal(pastedLink('Lyssna: http://a.b.se:8000/live.mp3?x=1.'), 'http://a.b.se:8000/live.mp3?x=1');
+  assert.equal(pastedLink('stream.radioparadise.com/aac-320'), 'https://stream.radioparadise.com/aac-320');
+  for (const q of ['sverige p3', 'https://', 'https://stream', 'drum & bass', 'radio 101.5', 'nova.fr', '']) assert.equal(pastedLink(q), null, q);
+});
 test('land och namn: "sverige p3"', () => {
   assert.deepEqual(parseQuery('sverige p3'), { country: 'SE', language: null, text: 'p3' });
 });

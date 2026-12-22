@@ -1,6 +1,6 @@
 /* The radio-browser.info catalogue: searching for stations. */
 import { getJson, fold, enc } from './util.js';
-import { countryName } from './names.js';
+import { countryName, guessCountry } from './names.js';
 import { LANGUAGE_SV, VOCABULARY, parseQuery, correct, score } from './query.js';
 
 export const HOSTS = ['de1.api.radio-browser.info', 'nl1.api.radio-browser.info', 'at1.api.radio-browser.info', 'all.api.radio-browser.info'];
@@ -11,7 +11,9 @@ export async function catalogue(path) {
   throw new Error('Radiokatalogen svarar inte. Kontrollera internet och försök igen.');
 }
 export async function stationSearch(params) {
-  const list = await catalogue('/json/stations/search?' + params + '&hidebroken=true&order=clickcount&reverse=true&limit=40');
+  return clean(await catalogue('/json/stations/search?' + params + '&hidebroken=true&order=clickcount&reverse=true&limit=40'));
+}
+function clean(list) {
   const out = [], seen = new Set();
   for (const o of list) {
     const url = (o.url_resolved || o.url || '').trim();
@@ -24,6 +26,14 @@ export async function stationSearch(params) {
       tags: (o.tags || '').trim(), logo: /^https?:\/\//.test(o.favicon || '') ? o.favicon.trim() : '' });
   }
   return out;
+}
+/** A pasted stream address: the channel as the catalogue knows it, else named after the server. Always one result. */
+export async function byLink(url) {
+  let known = null;
+  try { known = clean(await Promise.race([catalogue('/json/stations/byurl?url=' + enc(url)), new Promise((_, no) => setTimeout(no, 4000))]))[0]; } catch (e) { /* the link works without the catalogue */ }
+  if (known) return { ...known, url };
+  const name = new URL(url).hostname.replace(/^(www|stream\w*|streaming|live\w*|icecast|ice|listen|radio|edge\w*|cdn)\.(?=.*\.)/, '');
+  return { name, url, cc: guessCountry(url), lang: '', br: 0, tags: '', logo: '' };
 }
 export let vocabularyLoaded = false;
 export async function loadVocabulary() {

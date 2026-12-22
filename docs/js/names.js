@@ -58,10 +58,6 @@ export function logoTile(target, imageUrl, name, cover) {
   }
 }
 
-export function subtitle(s) {
-  return [s.genre, s.br > 0 ? s.br + ' kbps' : ''].filter(Boolean).join(' · ');
-}
-
 export function guessCountry(url) {
   try {
     const host = new URL(url).hostname.toLowerCase();

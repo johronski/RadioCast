@@ -120,6 +120,7 @@ await p6.goto(url + '?igen'); await p6.waitForTimeout(700);
 await p6.click('.row .songs');
 await p6.waitForFunction(() => document.querySelector('#sheetBody').textContent.includes('Pictures'), null, { timeout: 8000 }).catch(() => {});
 check((await p6.textContent('#sheetBody')).includes('Pictures of You') && (await p6.textContent('#sheetBody')).includes('Spelas just nu på kanalen') && await p6.evaluate(() => document.querySelector('#audio').paused), 'noten visar låten ur strömmen utan att spela kanalen');
+check((await p6.getAttribute('#sheetBody .past-link a', 'href', { timeout: 1000 }).catch(() => '') || '').includes('radioparadise.com/'), 'Radio Paradise: länk till tidigare låtar hos kanalen');
 // Nova's songs cannot be read by the app: a link to the channel's own page instead, and only there.
 const p7 = await b.newPage();
 p7.on('pageerror', (e) => errors.push(e.message));
@@ -132,33 +133,39 @@ check((await p7.getAttribute('#sheetBody a.btn', 'href', { timeout: 1000 }).catc
 await p7.click('#sheetClose'); await p7.waitForTimeout(400);
 await p7.click('.row:has-text("FIP") .songs'); await p7.waitForTimeout(600);
 check(!(await p7.textContent('#sheetBody')).includes('hos Nova'), 'andra kanaler får ingen Nova-länk');
-// The Nova test under "Om RadioCast" tells apart: readable, answered but closed to other sites, and silent.
-const nova = async (handler) => {
-  const c = await b.newContext({ serviceWorkers: 'block' });
-  const q = await c.newPage();
-  q.on('pageerror', (e) => errors.push(e.message));
-  await q.route(/^https?:\/\/(?!localhost)/, (r) => (r.request().url().startsWith('https://www.nova.fr/') ? handler(r) : r.abort()));
-  await q.goto(url);
-  await q.waitForFunction(() => document.querySelectorAll('.row .songs').length > 0, null, { timeout: 10000 });
-  await q.click('#menuBtn'); await q.waitForTimeout(300);
-  await q.click('text=Om RadioCast'); await q.waitForTimeout(500);
-  await q.click('text=Testa Novas låtlista');
-  await q.waitForFunction(() => document.querySelector('#sheetBody ul'), null, { timeout: 12000 }).catch(() => {});
-  const t = await q.textContent('#sheetBody');
-  await c.close();
-  return t;
-};
-const open = { 'Access-Control-Allow-Origin': '*' };
-const [nA, nB, nC, nD] = await Promise.all([
-  nova((r) => r.fulfill({ json: [], headers: open })),
-  nova((r) => r.fulfill({ status: 403, body: 'nej', headers: open })),
-  nova((r) => r.fulfill({ status: 200, body: '[]', headers: { 'Access-Control-Allow-Origin': 'https://www.nova.fr' } })),
-  nova((r) => r.abort()),
-]);
-check(nA.includes('A. Listan går att läsa'), 'Nova-testet: listan går att läsa');
-check(nB.includes('B. ') && nB.includes('felkod 403'), 'Nova-testet: felkod');
-check(nC.includes('C. Nova svarar'), 'Nova-testet: svar som webbläsaren stoppar');
-check(nD.includes('D. Inget svar'), 'Nova-testet: inget svar alls');
+check(await p7.locator('.past-link').count() === 0, 'andra kanaler får ingen länk till tidigare låtar');
+await p7.click('#sheetClose'); await p7.waitForTimeout(400);
+await p7.click('#menuBtn'); await p7.waitForTimeout(300);
+await p7.click('text=Om RadioCast'); await p7.waitForTimeout(500);
+check((await p7.textContent('#sheetBody')).includes('Rensa felsökningslogg') && !(await p7.textContent('#sheetBody')).includes('Testa Nova'), 'Nova-testet är borta ur Om RadioCast');
+// The bit rate shows only where it tells two streams of the same channel apart.
+check(!(await p.textContent('#stations')).includes('kbps'), 'listan visar ingen bithastighet');
+const p8 = await b.newPage({ viewport: { width: 390, height: 844 } });
+p8.on('pageerror', (e) => errors.push(e.message));
+await p8.route(/^https?:\/\/(?!localhost)/, (r) => (r.request().url().includes('/json/stations/byurl') && r.request().url().includes('kand')
+  ? r.fulfill({ json: [{ name: 'Känd kanal', url: 'https://kand.example.se/live', countrycode: 'SE', bitrate: 128 }], headers: { 'Access-Control-Allow-Origin': '*' } })
+  : r.abort()));
+await p8.addInitScript(() => { if (!localStorage.getItem('rc.stations')) localStorage.setItem('rc.stations', JSON.stringify([
+  { name: 'SR P3', url: 'https://live1.sr.se/p3-aac-320', cc: 'SE', br: 320 }, { name: 'Sveriges Radio P3', url: 'https://live1.sr.se/p3-mp3-96', cc: 'SE', br: 96 },
+  { name: 'SR P1', url: 'https://live1.sr.se/p1-aac-320', cc: 'SE', br: 320 }])); });
+await p8.goto(url);
+await p8.waitForFunction(() => document.querySelectorAll('.row .songs').length > 0, null, { timeout: 10000 });
+const subs = await p8.$$eval('.row', (n) => n.map((x) => x.querySelector('.name').textContent + ':' + x.querySelector('.sub').textContent));
+check(subs.sort().join('|') === 'SR P1:|SR P3:320 kbps|Sveriges Radio P3:96 kbps', 'bithastigheten syns bara på två strömmar av samma kanal (' + subs.join('|') + ')');
+// A stream address pasted in the search box gives one result to try or add, with a name to change.
+await p8.click('#searchBar');
+await p8.fill('#query', 'https://stream.exempel.se/live.mp3');
+await p8.waitForSelector('.res .field', { timeout: 5000 }).catch(() => {});
+check(await p8.locator('.res').count() === 1 && await p8.isVisible('.res >> text=Provlyssna') && (await p8.inputValue('.res .field')) === 'exempel.se', 'strömlänk i sökrutan ger en träff att provlyssna');
+await p8.fill('.res .field', 'Min kanal');
+await p8.click('.res >> text=Lägg till');
+check(await p8.evaluate(() => window.radiocast.stations.some((s) => s.name === 'Min kanal' && s.url === 'https://stream.exempel.se/live.mp3' && s.cc === 'SE')), 'strömlänken läggs till med eget namn');
+await p8.fill('#query', 'https://kand.example.se/live');
+await p8.waitForFunction(() => document.querySelector('.res .name') && document.querySelector('.res .name').textContent === 'Känd kanal', null, { timeout: 5000 }).catch(() => {});
+check((await p8.textContent('.res .name')) === 'Känd kanal', 'känd strömlänk får namnet från katalogen');
+await p8.fill('#query', 'https://stream.exempel.se/live.mp3'); await p8.waitForTimeout(700);
+check((await p8.textContent('#info')).includes('finns redan'), 'länk som redan finns i listan känns igen');
+if (process.env.SHOTS) await p8.screenshot({ path: process.env.SHOTS + '/sok.png' });
 await b.close();
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 console.log('Allt gick bra.');
