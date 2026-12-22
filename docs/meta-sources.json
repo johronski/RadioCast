@@ -120,7 +120,7 @@
     {
       "name": "Radio Paradise",
       "match": "^https?://[a-z0-9.-]*radioparadise\\.com/",
-      "url": "https://radioparadise.com/music/what-is-playing"
+      "url": "https://radioparadise.com/music/what-is-playing/list"
     }
   ]
 }

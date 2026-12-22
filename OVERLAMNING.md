@@ -48,7 +48,7 @@ Läs detta först. Fråga sedan vad uppgiften gäller och läs bara den del av `
 ## Webb 4.21 (22 dec) – inte provat i telefon än
 - **Bithastighet** visas i listan och bland sökträffarna bara när den skiljer två strömmar av samma kanal (`rateIfNeeded`/`sameChannel` i `sources.js`: samma låtkälla, annars samma korta namn och land). I en utfälld sökträff står den alltid.
 - **Strömlänk i sökrutan**: `pastedLink` i `query.js` känner igen länken, `byLink` i `catalogue.js` slår upp kanalen i katalogen (annars namn efter servern), `showLink` i `app.js` visar en utfälld träff med ändringsbart namn.
-- **"Tidigare låtar hos Radio Paradise"** längst ner i låtvyn: `pastPages` i `meta-sources.json`, skilt från `sources` så att låten fortfarande läses ur strömmen.
+- **"Tidigare låtar hos Radio Paradise"** längst ner i låtvyn: `pastPages` i `meta-sources.json`, skilt från `sources` så att låten fortfarande läses ur strömmen. Adressen (`…/what-is-playing/list`) är deras egen listvy enligt sajtens kod 22 dec; samma sida för alla deras kanaler, man byter kanal där.
 
 ## Låtlista utan att spela (Webb 4.17, 1 nov)
 - Notikon till höger på raden för kanaler med låtkälla (`patternFor`). Öppnar låtvyn för den kanalen utan att spela: hämtar aktuell låt (`fromPattern`) och historik (`fetchHistory`), knappen "Spela X" startar kanalen. Kod: `peek`/`showSongSheet(station)`/`peekSongs` i `app.js`, `.row .songs` i `style.css`. Testfall i `smoke.mjs`.
