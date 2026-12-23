@@ -51,6 +51,10 @@ Läs detta först. Fråga sedan vad uppgiften gäller och läs bara den del av `
 - **Strömlänk i sökrutan**: `pastedLink` i `query.js` känner igen länken, `byLink` i `catalogue.js` slår upp kanalen i katalogen (annars namn efter servern), `showLink` i `app.js` visar en utfälld träff med ändringsbart namn.
 - **"Tidigare låtar hos Radio Paradise"** längst ner i låtvyn: `pastPages` i `meta-sources.json`, skilt från `sources` så att låten fortfarande läses ur strömmen. Adressen är `radioparadise.com/music/what-is-playing` (rättad i 4.22). Undersidan `/list` är svart i mobilen; båda öppnade i Chromium med mobilskärm 22 dec. Samma sida för alla deras kanaler, man byter kanal i listan "Channel" där.
 
+## Webb 4.24 (23 dec) – testversion på grenen `claude/project-thread-3m5p5p`, inte publicerad
+- Nova-kanalernas lista hämtas via det öppna reläet AllOrigins (`relay` i `meta-sources.json`, `fromPattern` i `sources.js`, 15 s gräns). Johan öppnade reläets adress i telefonen 23 dec: färsk lista. Ersätter beslutet 22 dec om ingen mellanserver; gratistjänst utan garantier.
+- Knappen heter nu "Se låtlistan hos Nova" och visas alltid i låtvyn för Radio Nova och Nouvo Nova, även när låten visas (Johans önskemål).
+
 ## Webb 4.23 (22 dec)
 - Backa en version: gör en revert av PR:ens merge på main, men höj ändå versionen och `CACHE` så att telefonerna hämtar den.
 - Bithastigheten står i låtvyn, efter "Spelar i telefonen" m.m. (`withRate` i `app.js`), eftersom användaren vill kunna se ljudkvaliteten. Listan är fortsatt ren. Okänd bithastighet (t.ex. inklistrade länkar) visas inte.

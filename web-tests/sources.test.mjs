@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { setPatterns, patternFor, songPage, pastPage, sameChannel, rateIfNeeded, at, fill, liveMeta, historyFrom } from '../docs/js/sources.js';
+import { setPatterns, patternFor, songPage, pastPage, sameChannel, rateIfNeeded, fromPattern, at, fill, liveMeta, historyFrom } from '../docs/js/sources.js';
 import { addHistory, recent } from '../docs/js/history.js';
 
 const root = new URL('..', import.meta.url);
@@ -40,6 +40,15 @@ test('Nova: länk till kanalens egen låtsida, bara för de två kanalerna', () 
   assert.equal(songPage('https://nova-nouvo.ice.infomaniak.ch/nova-nouvo-128.mp3'), 'https://www.nova.fr/cetait-quoi-ce-titre?radio=nouvo-nova');
   assert.equal(songPage('https://nova-soul.ice.infomaniak.ch/nova-soul-128.mp3'), null);
   assert.equal(songPage('https://live1.sr.se/p3-aac-320'), null);
+});
+test('Nova: listan hämtas via reläet, och rätt kanal väljs', async (t) => {
+  const asked = [];
+  const list = [['novazz', 'AMY WINEHOUSE', 'YOU KNOW I\'M NOT GOOD'], ['nova-nouvo', 'Makala', 'Tinta Negra']].map(([k, artist, title]) => (
+    { radio: { stream_url: `https://${k}.ice.infomaniak.ch/${k}-128.mp3` }, currentTrack: { artist, title, image: 'https://medias.nova.fr/x.jpg' } }));
+  t.mock.method(globalThis, 'fetch', async (u) => { asked.push(u); return { ok: true, json: async () => list }; });
+  const song = await fromPattern('https://nova-nouvo.ice.infomaniak.ch/nova-nouvo-128.mp3', 'Nouvo Nova');
+  assert.equal(song.text, 'Makala – Tinta Negra');
+  assert.deepEqual(asked, ['https://api.allorigins.win/raw?url=https%3A%2F%2Fwww.nova.fr%2Fradios-data%2Fwww.nova.fr%2Fall.json']);
 });
 test('Radio Paradise: länk till tidigare låtar, men låten läses fortfarande ur strömmen', () => {
   const p = pastPage('https://stream.radioparadise.com/aac-320');

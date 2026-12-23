@@ -8,7 +8,7 @@ import { loadPatterns, patternFor, songPage, pastPage, rateIfNeeded, fromPattern
 import { history as heardSongs, addHistory, recent } from './history.js';
 import { createCaster } from './cast.js';
 
-const VERSION = 'Webb 4.23';
+const VERSION = 'Webb 4.24';
 
 // ============================================================ stations
 
@@ -908,7 +908,7 @@ async function peekSongs(s) {
   log('peek', shortName(s.name));
   try { addAll(await fetchHistory(url, s.name)); } catch (e) { /* no history this time */ }
   let found = null;
-  try { found = patternFor(url) ? await fromPattern(url, s.name) : await fromServer(url); } catch (e) { /* no answer */ }
+  try { found = patternFor(url) ? await fromPattern(url, s.name) : await fromServer(url); } catch (e) { log('peek: no answer', e.name, e.message); }
   if (found && found.past) addAll(found.past);
   const text = found && found.text != null ? cleanSong(found.text, s.name) : null;
   let song = null;
@@ -952,8 +952,9 @@ function renderSongSheet() {
     sp.target = '_blank';
     sp.rel = 'noopener';
     box.append(sp);
-  } else if (!peek.loading && songPage(s.url)) {
-    const pg = el('a', 'btn outline', 'Se låten hos Nova');
+  }
+  if (songPage(s.url)) {
+    const pg = el('a', 'btn outline', 'Se låtlistan hos Nova');
     pg.href = songPage(s.url);
     pg.target = '_blank';
     pg.rel = 'noopener';

@@ -124,15 +124,16 @@ await p6.waitForFunction(() => document.querySelector('#sheetBody').textContent.
 check((await p6.textContent('#sheetBody')).includes('Pictures of You') && (await p6.textContent('#sheetBody')).includes('Spelas just nu på kanalen') && await p6.evaluate(() => document.querySelector('#audio').paused), 'noten visar låten ur strömmen utan att spela kanalen');
 check((await p6.getAttribute('#sheetBody .past-link a', 'href', { timeout: 1000 }).catch(() => '') || '').includes('radioparadise.com/'), 'Radio Paradise: länk till tidigare låtar hos kanalen');
 check(!(await p6.textContent('#sheetBody')).includes('kbps'), 'okänd bithastighet: låtvyn visar ingen');
-// Nova's songs cannot be read by the app: a link to the channel's own page instead, and only there.
+// Nova's songs come through a relay; the link to the channel's own page is always there, and only there.
 const p7 = await b.newPage();
 p7.on('pageerror', (e) => errors.push(e.message));
 await p7.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
 await p7.goto(url);
 await p7.waitForFunction(() => document.querySelectorAll('.row .songs').length > 0, null, { timeout: 10000 });
 await p7.click('.row:has-text("Radio Nova") .songs');
-await p7.waitForSelector('text=Se låten hos Nova', { timeout: 5000 }).catch(() => {});
+await p7.waitForSelector('text=Se låtlistan hos Nova', { timeout: 5000 }).catch(() => {});
 check((await p7.getAttribute('#sheetBody a.btn', 'href', { timeout: 1000 }).catch(() => '')) === 'https://www.nova.fr/cetait-quoi-ce-titre?radio=nova', 'Radio Nova utan låt: länk till Novas egen låtsida');
+await p7.waitForFunction(() => !document.querySelector('#sheetBody').textContent.includes('Hämtar'), null, { timeout: 5000 }).catch(() => {});
 check((await p7.textContent('#sheetBody')).includes('just nu · 128 kbps'), 'låtvyn via noten visar bithastigheten');
 await p7.click('#sheetClose'); await p7.waitForTimeout(400);
 await p7.click('.row:has-text("FIP") .songs'); await p7.waitForTimeout(600);
@@ -142,6 +143,17 @@ await p7.click('#sheetClose'); await p7.waitForTimeout(400);
 await p7.click('#menuBtn'); await p7.waitForTimeout(300);
 await p7.click('text=Om RadioCast'); await p7.waitForTimeout(500);
 check((await p7.textContent('#sheetBody')).includes('Rensa felsökningslogg') && !(await p7.textContent('#sheetBody')).includes('Testa Nova'), 'Nova-testet är borta ur Om RadioCast');
+const p10 = await b.newPage({ viewport: { width: 390, height: 844 } });
+p10.on('pageerror', (e) => errors.push(e.message));
+await p10.route(/^https?:\/\/(?!localhost)/, (r) => (r.request().url().startsWith('https://api.allorigins.win/raw?url=https%3A%2F%2Fwww.nova.fr')
+  ? r.fulfill({ json: [{ radio: { stream_url: 'https://novazz.ice.infomaniak.ch/novazz-128.mp3' }, currentTrack: { artist: 'AMY WINEHOUSE', title: "YOU KNOW I'M NOT GOOD" } }], headers: { 'Access-Control-Allow-Origin': '*' } })
+  : r.abort()));
+await p10.goto(url);
+await p10.waitForFunction(() => document.querySelectorAll('.row .songs').length > 0, null, { timeout: 10000 });
+await p10.click('.row:has-text("Radio Nova") .songs');
+await p10.waitForSelector('text=Sök i Spotify', { timeout: 5000 }).catch(() => {});
+check(/winehouse/i.test(await p10.textContent('#sheetBody')) && await p10.isVisible('text=Se låtlistan hos Nova'), 'Radio Nova via reläet: låten visas och Nova-knappen ligger kvar');
+if (process.env.SHOTS) await p10.screenshot({ path: process.env.SHOTS + '/nova.png' });
 // The bit rate shows only where it tells two streams of the same channel apart.
 check(!(await p.textContent('#stations')).includes('kbps'), 'listan visar ingen bithastighet');
 const p8 = await b.newPage({ viewport: { width: 390, height: 844 } });

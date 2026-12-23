@@ -30,7 +30,7 @@ export function patternFor(url) {
   return null;
 }
 
-/** The channel's own web page with its songs, to open when the app cannot get the song itself; or null. */
+/** The channel's own web page with its songs, as a link in the song view; or null. */
 export function songPage(url) {
   const hit = patternFor(url);
   return (hit && hit.p.page && hit.p.page[hit.key]) || null;
@@ -130,7 +130,8 @@ export function playerMeta(json, url, stationName, nowSeconds = Date.now() / 100
 export async function fromPattern(url, stationName) {
   const hit = patternFor(url);
   if (!hit) return null;
-  const json = await getJson(hit.api);
+  // Nova does not let other web pages read its list; an open relay does (slower, and may be down).
+  const json = hit.p.relay ? await getJson(hit.p.relay + enc(hit.api), 15000) : await getJson(hit.api);
   const type = hit.p.type || 'json';
   if (type === 'radiofrance-livemeta') {
     const res = liveMeta(json, url, stationName);
